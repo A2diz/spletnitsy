@@ -93,8 +93,8 @@ function normalizeStoredRatings(data = {}) {
 async function loadSharedRatingsFromApi(title, author) {
   if (!SHARED_RATINGS_API) return false;
 
-  const url = `${SHARED_RATINGS_API}?bookKey=${encodeURIComponent(currentBookKey)}&title=${encodeURIComponent(title)}&author=${encodeURIComponent(author)}`;
-  const response = await fetch(url, { cache: 'no-store' });
+  // No book selector: older Netlify functions treat it as a write.
+  const response = await fetch(SHARED_RATINGS_API, { cache: 'no-store' });
 
   if (!response.ok) {
     throw new Error(`Shared ratings API returned ${response.status}`);
@@ -107,7 +107,15 @@ async function loadSharedRatingsFromApi(title, author) {
 
   const data = normalizeStoredRatings(payload);
   sharedArchive = data.archive;
-  allVotes = data.currentBookKey === currentBookKey ? data.currentVotes : [];
+  if (data.currentBookKey !== currentBookKey) {
+    const archived = data.archive[currentBookKey]?.votes;
+    if (!Array.isArray(archived)) return false;
+    allVotes = archived;
+    ratingsStorageMode = 'readonly';
+    setRatingStatus('Книга на сервере изменилась. Оценки доступны только для просмотра.', false);
+    return true;
+  }
+  allVotes = data.currentVotes;
   ratingsStorageMode = payload.storage === 'shared' ? 'shared' : 'readonly';
 
   if (ratingsStorageMode === 'shared') {
@@ -341,6 +349,8 @@ async function persistSharedVote(action, payload = {}) {
     return true;
   }
 
+  const check = await fetch(SHARED_RATINGS_API, { cache: 'no-store' });
+  if (!check.ok || (await check.json()).currentBookKey !== currentBookKey) throw Error('Book changed');
   const [title, author] = currentBookKey.split('|');
   const response = await fetch(SHARED_RATINGS_API, {
     method: 'POST',
@@ -384,17 +394,6 @@ async function submitRating() {
     return;
   }
 
-  const existingIndex = allVotes.findIndex(vote => vote.name.toLowerCase() === name.toLowerCase());
-  if (existingIndex >= 0) {
-    allVotes[existingIndex].rating = currentStarRating;
-  } else {
-    allVotes.push({
-      id: Date.now(),
-      name,
-      rating: currentStarRating
-    });
-  }
-
   const originalText = submitButton?.textContent;
   if (submitButton) {
     submitButton.disabled = true;
@@ -403,12 +402,15 @@ async function submitRating() {
   }
 
   try {
+    if (!SHARED_RATINGS_API) {
+      const prior = allVotes.find(v => v.name.toLowerCase() === name.toLowerCase());
+      if (prior) prior.rating = currentStarRating;
+      else allVotes.push({id: Date.now(), name, rating: currentStarRating});
+    }
     await persistSharedVote('upsertVote', { name, rating: currentStarRating });
   } catch (error) {
-    console.warn('Shared save failed, falling back to local storage:', error);
-    localStorage.setItem(currentBookKey, JSON.stringify(allVotes));
-    ratingsStorageMode = 'local';
-    setRatingStatus('Сервер недоступен. Оценка сохранена только в этом браузере.', false);
+    setRatingStatus('Оценка не сохранена. Обнови страницу и попробуй снова.', false);
+    return;
   } finally {
     if (submitButton) {
       submitButton.disabled = false;
@@ -424,15 +426,12 @@ async function submitRating() {
 }
 
 async function deleteVote(id) {
-  allVotes = allVotes.filter(vote => vote.id !== id);
+  if (!SHARED_RATINGS_API) allVotes = allVotes.filter(vote => vote.id !== id);
 
   try {
     await persistSharedVote('deleteVote', { id });
   } catch (error) {
-    console.warn('Shared delete failed, falling back to local storage:', error);
-    localStorage.setItem(currentBookKey, JSON.stringify(allVotes));
-    ratingsStorageMode = 'local';
-    setRatingStatus('Сервер недоступен. Изменения сохранены только на этом устройстве.', false);
+    setRatingStatus('Не удалось удалить оценку. Обнови страницу.', false);
   }
 
   renderVotes();
@@ -469,11 +468,6 @@ async function changeCurrentBook(newTitle, newAuthor) {
   currentStarRating = 0;
   if(document.getElementById('nameInput')) document.getElementById('nameInput').value = '';
 
-  try {
-    await persistSharedVote('syncBook');
-  } catch (error) {
-    allVotes = readJsonFromStorage(currentBookKey, []);
-  }
 
   await loadVotesForCurrentBook(newTitle, newAuthor);
   updateStarDisplay();

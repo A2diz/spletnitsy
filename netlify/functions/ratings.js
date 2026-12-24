@@ -121,46 +121,6 @@ async function writeState(state, sha, message) {
   return response.json();
 }
 
-function buildArchiveEntry(bookKey, votes) {
-  const [title = '', author = ''] = bookKey.split('|');
-  const avgRating = votes.length
-    ? Number((votes.reduce((sum, vote) => sum + Number(vote.rating || 0), 0) / votes.length).toFixed(2))
-    : null;
-
-  return {
-    title,
-    author,
-    rating: avgRating,
-    voteCount: votes.length,
-    votes,
-    archivedDate: new Date().toISOString()
-  };
-}
-
-function syncBookState(state, bookKey, title, author) {
-  const nextState = normalizeState(state);
-
-  if (!bookKey) {
-    return nextState;
-  }
-
-  if (nextState.currentBookKey && nextState.currentBookKey !== bookKey && nextState.currentVotes.length > 0) {
-    nextState.archive[nextState.currentBookKey] = buildArchiveEntry(nextState.currentBookKey, nextState.currentVotes);
-  }
-
-  if (nextState.currentBookKey !== bookKey) {
-    nextState.currentBookKey = bookKey;
-    nextState.currentVotes = [];
-  }
-
-  if (title && author && nextState.archive[bookKey]) {
-    nextState.archive[bookKey].title = title;
-    nextState.archive[bookKey].author = author;
-  }
-
-  return nextState;
-}
-
 async function saveWithRetry(state, sha, message, rebuildState, retryCount = 6) {
   let nextState = state;
   let nextSha = sha;
@@ -213,7 +173,7 @@ function applyVoteAction(state, action, { bookKey, name, rating, id }) {
     }
   } else if (action === 'deleteVote') {
     state.currentVotes = state.currentVotes.filter(vote => String(vote.id) !== String(id));
-  } else if (action !== 'syncBook') {
+  } else {
     throw new Error('Unknown action');
   }
 
@@ -227,24 +187,8 @@ exports.handler = async function(event) {
 
   try {
     if (event.httpMethod === 'GET') {
-      const params = new URLSearchParams(event.queryStringParameters || {});
-      const bookKey = params.get('bookKey') || '';
-      const title = params.get('title') || '';
-      const author = params.get('author') || '';
-
-      const { data, sha, writable } = await readState();
-      const normalized = normalizeState(data);
-      const synced = syncBookState(normalized, bookKey, title, author);
-
-      const finalState = writable && JSON.stringify(synced) !== JSON.stringify(normalized)
-        ? await saveWithRetry(
-          synced,
-          sha,
-          `Sync ratings state for ${title || 'current book'}`,
-          latestData => syncBookState(latestData, bookKey, title, author)
-        )
-        : synced;
-
+      // Legacy clients send bookKey on every refresh. Reads must never write.
+      const { data: finalState, writable } = await readState();
       return buildResponse(200, {
         ok: true,
         storage: writable ? 'shared' : 'readonly',
@@ -277,6 +221,9 @@ exports.handler = async function(event) {
       return buildResponse(400, { ok: false, error: 'Missing bookKey' });
     }
 
+    if (!['upsertVote', 'deleteVote'].includes(action)) {
+      return buildResponse(400, { ok: false, error: 'Unsupported action' });
+    }
     const current = await readState();
     if (!current.writable) {
       return buildResponse(503, {
@@ -285,23 +232,20 @@ exports.handler = async function(event) {
       });
     }
 
-    let state = syncBookState(current.data, bookKey, title, author);
-    try {
-      state = applyVoteAction(state, action, { bookKey, name, rating, id });
-    } catch (error) {
-      return buildResponse(400, { ok: false, error: error.message });
+    // Changing the active book is an explicit editorial operation.
+    function update(data) {
+      if (data.currentBookKey !== bookKey) {
+        throw Object.assign(new Error('Book changed'), {status:409});
+      }
+      return applyVoteAction(data, action, { bookKey, name, rating, id });
     }
-
-    const savedState = await saveWithRetry(
-      state,
-      current.sha,
-      `Update ratings for ${title || bookKey}`,
-      latestData => applyVoteAction(
-        syncBookState(latestData, bookKey, title, author),
-        action,
-        { bookKey, name, rating, id }
-      )
-    );
+    let state;
+    try {
+      state = update(current.data);
+    } catch (error) {
+      return buildResponse(error.status || 400, { ok: false, error: error.message });
+    }
+    const savedState = await saveWithRetry(state, current.sha, 'Update club ratings', update);
 
     return buildResponse(200, {
       ok: true,
@@ -309,6 +253,7 @@ exports.handler = async function(event) {
       ...savedState
     });
   } catch (error) {
+    if (error.status === 409) return buildResponse(409, {ok:false, error:'Book changed'});
     return buildResponse(500, {
       ok: false,
       error: 'Unexpected ratings error'
