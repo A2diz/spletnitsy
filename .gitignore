@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+!.env.example
+
+dist/
+_data/ratings.json
+_data/rating-sources.json

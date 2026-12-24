@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Наши книги — Сплетницы читают</title>
+<link rel="icon" type="image/webp" href="images/members/favicon.webp">
+<link rel="stylesheet" href="club.css">
+
+<!-- Netlify Identity Widget -->
+<link rel="stylesheet" href="theme.css">
+<script src="content.js"></script>
+<script src="menu.js" defer></script>
+</head>
+<body class="books">
+
+<!-- NAV -->
+<nav class="club-nav" aria-label="Основное меню">
+  <a class="nav-logo" href="./">
+    <svg viewBox="0 0 42 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 32Q13 26 2 28V10Q12 9 21 16Q30 9 40 10V28Q29 26 21 32V16"/>
+      <path d="M21 11C19 9 14 6 16 3.5Q18 1 21 4.5Q24 1 26 3.5C28 6 23 9 21 11Z"/>
+    </svg>Сплетницы читают</a>
+  <button class="nav-hamburger" id="navHamburger" aria-label="Меню" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="./#about">О клубе</a></li>
+    <li><a aria-current="page" href="books.html">Книги</a></li>
+    <li><a href="history.html">Встречи</a></li>
+    <li><a class="nav-join" href="#join" aria-haspopup="dialog">Вступить
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 21C9 18 2 13.5 2 8a5.4 5.4 0 0 1 10-2.8A5.4 5.4 0 0 1 22 8c0 5.5-7 10-10 13Z"/>
+      </svg></a></li>
+  </ul>
+</nav>
+<section class="books-section catalog" id="books">
+  <h1 class="page-title">Наши <span>книги</span></h1>
+  <div class="book-feature">
+    <div class="book-heading">
+      <div class="section-tag">Сейчас читаем</div>
+      <h2 class="section-title"><span id="currentBookTitle"></span><small id="currentYear"></small></h2>
+      <div id="currentOriginal" class="original-name"></div>
+      <p><span id="currentBookAuthor"></span><span id="currentCountry"></span></p>
+      <div id="currentDiscussion"></div>
+
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+        <defs>
+          <filter id="pink-logo" color-interpolation-filters="sRGB">
+            <feColorMatrix values=".35 0 0 0 .65  1.2 0 0 0 -.20  .86 0 0 0 .14  0 0 0 1 0"/>
+          </filter>
+        </defs>
+      </svg>
+      <div class="book-services" role="group" aria-label="Страницы книги на других сайтах">
+        <a target="_blank" rel="noopener noreferrer" title="LiveLib"><img width="36" height="36" src="images/services/livelib.png" alt="LiveLib"></a>
+        <a target="_blank" rel="noopener noreferrer" title="Bookpine"><img width="36" height="36" src="images/services/bookpine.png" alt="Bookpine"></a>
+      </div>
+    </div>
+    <div class="editions" role="group" aria-label="Обложки разных изданий">
+      <div class="cover-fan"></div>
+      <p>Нажми на обложку, чтобы рассмотреть её поближе.</p>
+    </div>
+    <div class="book-copy"><div id="currentFacts"></div><div class="book-blurb"></div><div id="currentScreen"></div></div>
+    <section id="ratingBlock" aria-label="Оценки книги">
+      <div class="rating-summary">
+        <span id="averageStar"></span>
+        <div>Средняя оценка<span id="voteCount"></span></div>
+        <div class="club-score" aria-live="polite"><strong id="avgRating">—</strong> / 10</div>
+      </div>
+      <details id="voteDetails" hidden>
+        <summary>Оценки участниц</summary>
+        <div id="votesList"></div>
+      </details>
+      <form class="rate-form" id="bookRatingForm">
+        <div class="rating-heading"><h3 id="rateTitle">Твоя оценка</h3><output id="selectedRating">— / 10</output></div>
+        <div id="starsInput" role="group" aria-labelledby="rateTitle"></div>
+        <div class="rating-fields">
+          <input type="text" id="nameInput" placeholder="Твоё имя" aria-label="Твоё имя" required>
+          <button type="submit" id="submitRating">Оценить</button>
+        </div>
+        <p id="ratingStatus" role="status">Загружаем оценки…</p>
+      </form>
+    </section>
+  </div>
+  <dialog id="bookDialog" aria-labelledby="detailTitle">
+    <button class="detail-close" type="button" aria-label="Закрыть карточку">×</button>
+    <div id="detailBody"></div>
+  </dialog>
+  <dialog id="seriesDialog" aria-labelledby="seriesTitle">
+    <button class="detail-close" type="button" aria-label="Закрыть серию">×</button>
+    <div class="series-body">
+      <div class="detail-kicker">✦ &nbsp; Книги серии &nbsp; ✦</div>
+      <h2 id="seriesTitle"></h2>
+      <p id="seriesAuthor"></p>
+      <ol id="seriesList"></ol>
+    </div>
+  </dialog>
+  <dialog id="coverViewer" aria-label="Обложка крупным планом">
+    <button type="button" aria-label="Закрыть обложку">×</button>
+    <img alt="">
+  </dialog>
+  <div class="books-content-wrap">
+  <h2 class="section-title" style="font-size:2rem">Прочитали · <span id="bookCount"></span></h2>
+  <div class="books-filters" id="booksFilters">
+    <button class="filter-btn" data-filter="high">Наш топ</button>
+    <button class="filter-btn" data-filter="low">Не зашло</button>
+    <button class="filter-btn" data-filter="2026">2026</button>
+    <button class="filter-btn" data-filter="2025">2025</button>
+    <button class="filter-btn" data-filter="2024">2024</button>
+    <button class="filter-btn" data-filter="2023">2023</button>
+    <button class="filter-btn active" data-filter="all">Все</button>
+  </div>
+
+  <div class="books-grid" id="booksGrid"></div>
+  </div>
+</section>
+<footer>
+  <div class="footer-brand">
+    <span>Книжный клуб</span>
+    <em>Est. 2023</em>
+    <strong>Сплетницы читают</strong>
+  </div>
+  <a class="instagram" href="https://www.instagram.com/gossip_girls_are_reading?bqrl=Mmw0MDZ6ZzFlZGQz&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" aria-label="Instagram клуба @gossip_girls_are_reading, откроется в новой вкладке">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.5" cy="6.8" r="1.2" fill="currentColor" stroke="none"/></svg>
+    @gossip_girls_are_reading <span aria-hidden="true">↗</span>
+  </a>
+</footer>
+
+<script>
+let books = [];
+
+document.getElementById('averageStar').innerHTML=ratingStar();
+document.querySelector('[data-filter="high"]').insertAdjacentHTML('afterbegin',ratingStar());
+let currentFilter='all';
+
+function getBookRating(b) {
+  return b.rating ?? getArchivedRating(b.title,b.author) ??
+    (b.legacy_key ? getArchivedRating(b.legacy_key.title,b.legacy_key.author) : null);
+}
+
+function getFilteredBooks() {
+  if (currentFilter === 'high') return books.filter(b => {
+    const rating = getBookRating(b);
+    return rating !== null && rating !== undefined && rating >= 9;
+  });
+  if (currentFilter === 'low') return books.filter(b => {
+    const rating = getBookRating(b);
+    return rating !== null && rating !== undefined && rating <= 3;
+  });
+  if (/^\d{4}$/.test(currentFilter)) return books.filter(b => b.year == currentFilter);
+  return books;
+}
+
+function renderBooks(filter) {
+  if(filter!==undefined)currentFilter=filter;
+  const filtered=getFilteredBooks();
+  const grid = document.getElementById('booksGrid');
+  const fingerprint=JSON.stringify(filtered.map(b=>[b,getBookRating(b)]));
+  if (grid.renderedPage===fingerprint) return;
+  grid.renderedPage=fingerprint;
+  const savedScroll = window.scrollY;
+  grid.style.minHeight = grid.offsetHeight + 'px';
+  grid.innerHTML = filtered.map(b => {
+    const displayRating=getBookRating(b);
+    return `
+    <button type="button" class="book-item" data-id="${b.book_id}" aria-haspopup="dialog">
+      <span class="book-item-date">${escapeHtml(b.discussion_month)}</span>
+      <span class="book-item-title">${escapeHtml(b.title)}</span>
+      <span class="book-item-author">${escapeHtml(b.author)}</span>
+      <span class="rating-bar">
+        <span class="rating-track">
+          <span class="rating-fill" style="width:${displayRating ? (displayRating/10*100) : 0}%;background:${getRatingColor(displayRating)}"></span>
+        </span>
+        <span class="rating-num" style="color:${getRatingColor(displayRating)}">${displayRating==null?'—':ratingStar()+Number(displayRating).toLocaleString('ru-RU',{maximumFractionDigits:2})}</span>
+      </span>
+    </button>`;
+  }).join('');
+  requestAnimationFrame(() => {
+    grid.style.minHeight = '';
+    window.scrollTo({ top: savedScroll, behavior: 'instant' });
+  });
+
+}
+
+window.setCatalog = rows => {
+  books = rows;
+  document.getElementById('bookCount').textContent=books.length;
+};
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderBooks(btn.getAttribute('data-filter'));
+  });
+});
+
+const bookDialog = document.getElementById('bookDialog');
+const serviceTemplate = document.querySelector('.book-services').cloneNode(true);
+const seriesDialog=document.getElementById('seriesDialog');
+const seriesList=document.getElementById('seriesList');
+const seriesByBook=new Map();
+
+function screenCredits(book) {
+  const items=book.adaptations || (book.related_film ? [book.related_film] : []);
+  if (!items.length) return '';
+  const label=book.related_film ? 'Фильм по той же игре' : items.length>1 ? 'Экранизации' : 'Экранизация';
+  const movie='<path d="M3 10h22v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10 2 6l21-4 1 4zM7 5l4 3m3-4 4 3"/><path d="M14 21c-8-5-3-9 0-6 3-3 8 1 0 6Z" fill="currentColor"/>';
+  const tv='<rect x="2" y="7" width="24" height="16" rx="4"/><path d="m9 2 5 5 5-5M8 23v2m12-2v2"/><path d="M14 19c-8-5-3-9 0-6 3-3 8 1 0 6Z" fill="currentColor"/>';
+  const tickets=items.map(item=>{
+    const original=item.original_title===item.title?'':`<span class="film-original">${escapeHtml(item.original_title)}</span>`;
+    return `<li class="cinema-ticket">
+      <div class="film-info">
+        <strong>${escapeHtml(item.title)}</strong>
+        ${original}
+        <span class="film-country">${item.countries.map(escapeHtml).join(' · ')}</span>
+      </div>
+      <div class="ticket-stub">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${item.type==='Фильм'?movie:tv}</svg>
+        <span>${escapeHtml(item.type)}</span>
+        <time>${item.year}</time>
+      </div>
+    </li>`;
+  });
+  return `<section class="screen-credits"><h3>${label}</h3><ul>${tickets.join('')}</ul></section>`;
+}
+function bookFacts(b) {
+  const pagesIcon='<path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/>';
+  const audioIcon='<path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/>';
+  const metric=(icon,label,value)=>`<span title="${escapeHtml(label)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" role="img" aria-label="${escapeHtml(label)}">${icon}</svg>${value}</span>`;
+  const info=[];
+  if(b.print_pages) info.push(metric(pagesIcon,'Объём',b.print_pages+' стр.'));
+  if(b.audio_minutes){
+    const hours=Math.floor(b.audio_minutes/60), minutes=b.audio_minutes%60;
+    info.push(metric(audioIcon,b.audio_edition || 'Длительность записи'+(b.audio_language?' · Язык записи — '+b.audio_language:''),[hours && hours+' ч',minutes && minutes+' мин'].filter(Boolean).join(' ')));
+  }
+  let series='';
+  if(b.series){
+    seriesByBook.set(b.book_id,b);
+    series=`<div class="series-line"><span>Серия: <button type="button" class="series-link" data-series="${b.book_id}" aria-haspopup="dialog">${escapeHtml(b.series)}</button></span><strong>Книга ${b.series_number}</strong></div>`;
+  }
+  const tags = (label,items) => items?.length ?
+    '<div class="detail-tags"><strong>'+label+'</strong>'+items.slice(0,3).map(t=>'<span>'+escapeHtml(t)+'</span>').join('')+'</div>' : '';
+  return (info.length ? '<div class="edition-info">'+info.join('')+'</div>' : '')+
+    series+tags('Жанры',b.genres)+tags('Тропы',b.tropes);
+}
+function discussion(b) {
+  return [b.meeting_number!=null && 'Встреча № '+b.meeting_number,b.discussion_date || b.discussion_month,
+    b.readers_count!=null && 'Прочитали · '+b.readers_count].filter(Boolean).join(' · ');
+}
+function originalName(b) {
+  return b.original_title && b.original_title!==b.title ? b.original_title : '';
+}
+function bookYear(b) {return b.publication_year ? ' ('+b.publication_year+')' : ''}
+window.showBookFacts=b=>{
+  document.getElementById('currentYear').textContent=bookYear(b);
+  document.getElementById('currentOriginal').textContent=originalName(b);
+  document.getElementById('currentScreen').innerHTML=screenCredits(b);
+  document.getElementById('currentFacts').innerHTML=bookFacts(b);
+  document.getElementById('currentCountry').textContent=b.author_country ? ' · '+b.author_country : '';
+  document.getElementById('currentDiscussion').textContent=discussion(b);
+};
+document.getElementById('booksGrid').addEventListener('click',event=>{
+  const id=event.target.closest('.book-item')?.dataset.id;
+  const b=books.find(book=>book.book_id===id);
+  if (!b) return;
+  const body=document.getElementById('detailBody');
+  const rating=getBookRating(b);
+  body.innerHTML=`
+    <div class="detail-top">
+      <div class="detail-covers"></div>
+      <div class="detail-head">
+        <div class="detail-kicker">✦ &nbsp;Прочитали</div>
+        <h2 id="detailTitle">${escapeHtml(b.title)}<small>${bookYear(b)}</small></h2>
+        <div class="original-name">${escapeHtml(originalName(b))}</div>
+        <div class="detail-author">${escapeHtml([b.author,b.author_country].filter(Boolean).join(' · '))}</div>
+      </div>
+    </div>
+    <div class="club-result">
+      <span class="meeting-caption"${b.number_estimated?' title="Номер рассчитан по месяцам встреч"':''}>${escapeHtml(discussion(b))}</span>
+      <span class="club-score" title="Оценка клуба">${ratingStar()}<b>${rating==null?'—':Number(rating).toLocaleString('ru-RU',{maximumFractionDigits:2})}</b> / 10</span>
+    </div>
+    ${bookFacts(b)}
+    ${(b.description||'').split('\n\n').filter(Boolean).map(p=>'<p>'+escapeHtml(p)+'</p>').join('')}
+    ${screenCredits(b)}`;
+  body.querySelector('.club-score').setAttribute('aria-label',rating==null?'Оценки клуба пока нет':'Оценка клуба '+rating+' из 10');
+  const covers=body.querySelector('.detail-covers');
+  if (!b.covers?.length) covers.remove();
+  for(const cover of b.covers||[]){
+    const button=document.createElement('button');
+    button.type='button';
+    button.setAttribute('aria-label',cover.label);
+    button.setAttribute('aria-haspopup','dialog');
+    const img=new Image();
+    img.src=cover.src;
+    img.alt=cover.alt;
+    button.append(img);
+    covers.append(button);
+  }
+  if(covers.childElementCount>1){
+    covers.parentElement.classList.add('has-editions');
+    const count=covers.childElementCount;
+    if(count===2)covers.classList.add('cover-pair');
+    if(count>3)covers.classList.add('wide-fan');
+    Array.from(covers.children).forEach((button,index)=>{
+      if(count===2)return;
+      const offset=2*index/(count-1)-1;
+      button.style.setProperty('--tilt',offset*10+'deg');
+      button.style.setProperty('--shift',offset*62+'%');
+      button.style.setProperty('--drop',Math.abs(offset)*6+'%');
+      button.style.zIndex=Math.round(count*(1-Math.abs(offset)))+1;
+    });
+  }
+  covers.onclick=viewCover;
+  const services=serviceTemplate.cloneNode(true);
+  for (const link of services.querySelectorAll('a')) {
+    const url=b.links?.[link.title];
+    if(!url?.startsWith('https://')) {link.remove();continue}
+    link.href=url;
+    if(link.pathname.endsWith('/search')) link.title='Искать в '+link.title;
+  }
+  if(services.childElementCount) body.querySelector('.detail-head').append(services);
+  bookDialog.showModal();
+  bookDialog.scrollTop=0;
+});
+bookDialog.onclick=event=>{
+  if(event.target===bookDialog || event.target.closest('.detail-close'))bookDialog.close();
+};
+
+document.querySelector('.catalog').addEventListener('click',event=>{
+  const link=event.target.closest('.series-link');
+  if(!link)return;
+  const book=seriesByBook.get(link.dataset.series);
+  document.getElementById('seriesTitle').textContent=book.series;
+  document.getElementById('seriesAuthor').textContent=book.author+(book.series_selection?' · Избранные книги серии':'');
+  seriesList.replaceChildren(...book.series_books.map((volume,i)=>{
+    const item=document.createElement('li');
+    const button=document.createElement('button');
+    button.type='button';
+    button.setAttribute('aria-haspopup','dialog');
+    button.setAttribute('aria-label','Увеличить обложку «'+volume.title+'»');
+    const img=new Image();
+    img.src=volume.cover;
+    img.alt='Обложка «'+volume.title+'»';
+    button.append(img);
+    const number=document.createElement('span');
+    number.textContent=book.series_selection ? '' : 'Книга '+(i+1);
+    const name=document.createElement('strong');
+    name.textContent=volume.title;
+    item.append(button,number,name);
+    return item;
+  }));
+  seriesDialog.showModal();
+  seriesDialog.scrollTop=0;
+});
+seriesList.onclick=viewCover;
+seriesDialog.onclick=event=>{
+  if(event.target===seriesDialog || event.target.closest('.detail-close'))seriesDialog.close();
+};
+
+const coverViewer = document.getElementById('coverViewer');
+document.querySelector('.cover-fan').onclick = viewCover;
+function viewCover(event) {
+  const source = event.target.closest('button')?.querySelector('img');
+  if (!source) return;
+  const large = coverViewer.querySelector('img');
+  large.src = source.src;
+  large.alt = source.alt;
+  coverViewer.showModal();
+};
+coverViewer.onclick = event => {
+  if (event.target === coverViewer || event.target.closest('button')) coverViewer.close();
+};
+
+</script>
+<script src="club.js"></script>
+</body>
+</html>

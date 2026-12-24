@@ -1,0 +1,86 @@
+[
+  {
+    "task_id": "203f49a6-f801-4417-bc27-9709c5fdc558",
+    "challenge_id": "fed55d3e-fa2e-4a94-867f-6fb78e13eb80",
+    "title": "Книга с розовой обложкой",
+    "order": 1,
+    "legacy_index": 0
+  },
+  {
+    "task_id": "5cc2cad4-fbc1-43db-8a00-64449a4a45c9",
+    "challenge_id": "fed55d3e-fa2e-4a94-867f-6fb78e13eb80",
+    "title": "Книга за один вечер",
+    "order": 2,
+    "legacy_index": 1
+  },
+  {
+    "task_id": "aa23fa7c-ef8e-4ec3-8788-ad0f2f71d66b",
+    "challenge_id": "fed55d3e-fa2e-4a94-867f-6fb78e13eb80",
+    "title": "Совет сплетницы",
+    "order": 3,
+    "legacy_index": 2
+  },
+  {
+    "task_id": "ab100d25-920f-437d-84ea-8293774fbd5a",
+    "challenge_id": "fed55d3e-fa2e-4a94-867f-6fb78e13eb80",
+    "title": "Книга из детства",
+    "order": 4,
+    "legacy_index": 3
+  },
+  {
+    "task_id": "a240f051-d960-4df8-a532-e42209a6f08c",
+    "challenge_id": "fed55d3e-fa2e-4a94-867f-6fb78e13eb80",
+    "title": "Дебютный роман",
+    "order": 5,
+    "legacy_index": 4
+  },
+  {
+    "task_id": "378b481b-0bc1-4edb-b087-5d5eb18f3ab9",
+    "challenge_id": "fed55d3e-fa2e-4a94-867f-6fb78e13eb80",
+    "title": "Книга с экранизацией",
+    "order": 6,
+    "legacy_index": 5
+  },
+  {
+    "task_id": "5b074efc-ae32-4878-9070-2f398152cce7",
+    "challenge_id": "fed55d3e-fa2e-4a94-867f-6fb78e13eb80",
+    "title": "История о дружбе",
+    "order": 7,
+    "legacy_index": 6
+  },
+  {
+    "task_id": "42a56eda-3d87-4bd0-a52c-0b6f1d37956b",
+    "challenge_id": "fed55d3e-fa2e-4a94-867f-6fb78e13eb80",
+    "title": "Книга в путешествии",
+    "order": 8,
+    "legacy_index": 7
+  },
+  {
+    "task_id": "f95d3cb4-191a-40da-af4f-c69cae59bce1",
+    "challenge_id": "fed55d3e-fa2e-4a94-867f-6fb78e13eb80",
+    "title": "Сборник рассказов",
+    "order": 9,
+    "legacy_index": 8
+  },
+  {
+    "task_id": "ce2a4a30-3e04-4dff-9fac-266b8d8f4821",
+    "challenge_id": "fed55d3e-fa2e-4a94-867f-6fb78e13eb80",
+    "title": "Новый для тебя жанр",
+    "order": 10,
+    "legacy_index": 9
+  },
+  {
+    "task_id": "183e20c3-c3ff-4565-8740-40aedde77809",
+    "challenge_id": "fed55d3e-fa2e-4a94-867f-6fb78e13eb80",
+    "title": "Книга из списка «На потом»",
+    "order": 11,
+    "legacy_index": 10
+  },
+  {
+    "task_id": "a9ca80c3-6ac4-4eda-973e-80b3285ee579",
+    "challenge_id": "fed55d3e-fa2e-4a94-867f-6fb78e13eb80",
+    "title": "Любимая книга заново",
+    "order": 12,
+    "legacy_index": 11
+  }
+]

@@ -1,0 +1,15 @@
+[
+  {
+    "challenge_id": "fed55d3e-fa2e-4a94-867f-6fb78e13eb80",
+    "title": "Книжное бинго",
+    "year": 2027,
+    "description": "Выбери своё имя и нажми на карточку, чтобы отметить задание, добавить книгу и поставить оценку. Нажми на цветные портреты, чтобы узнать, кто что прочитал.",
+    "status": "active",
+    "rules": {
+      "tasks_to_finish": 12,
+      "max_players": 10,
+      "public_results": true
+    },
+    "challenge_type": "bingo"
+  }
+]

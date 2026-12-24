@@ -1,0 +1,18 @@
+{
+  "name": "spletnitsy",
+  "private": true,
+  "scripts": {
+    "check:supabase": "node --env-file=.env scripts/check-supabase.cjs",
+    "test:club": "node --test tests/*.test.cjs",
+    "check:content": "node scripts/check-content.cjs",
+    "sync:content": "node scripts/sync-content.cjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "bcryptjs": "3.0.3",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
+  }
+}

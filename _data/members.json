@@ -1,0 +1,79 @@
+[
+  {
+    "member_id": "278c3916-39b1-4521-b08a-3178159b6063",
+    "name": "Наташа",
+    "display_name": "Наташа",
+    "desc": "Проджект-менеджер клуба «Сплетницы читают»",
+    "photo": "natasha.jpg",
+    "profile_order": 0
+  },
+  {
+    "member_id": "a7730ae5-1f5c-404f-906e-860dcdc0a6de",
+    "name": "Даша",
+    "display_name": "Даша",
+    "desc": "Эксперт по аутистам",
+    "photo": "dasha.jpg",
+    "profile_order": 1
+  },
+  {
+    "member_id": "018efb01-fc58-4fbf-9707-13cd9f7b026e",
+    "name": "Алиса",
+    "display_name": "Алиса",
+    "desc": "Живёт иллюзиями, но книги возвращают её в реальность.",
+    "photo": "alisa.jpg",
+    "profile_order": 2
+  },
+  {
+    "member_id": "ac8e0c94-eb3f-4d66-9655-cd87a7badf39",
+    "name": "Маша",
+    "display_name": "Маша",
+    "desc": "Спит на встречах, но всё равно пишет отзывы.",
+    "photo": "masha.jpg",
+    "profile_order": 4,
+    "aliases": [
+      "Маха"
+    ]
+  },
+  {
+    "member_id": "f0697259-8944-48f7-86c3-bd385cb67d5d",
+    "name": "Маруся",
+    "display_name": "Маруся",
+    "desc": "Всегда куда-то идёт.",
+    "photo": "marusya.jpg",
+    "profile_order": 5
+  },
+  {
+    "member_id": "bfbc0d65-7a63-486f-9ce4-b5b71a0ffe5c",
+    "name": "Лена",
+    "display_name": "Лена",
+    "desc": "Помнит каждого персонажа лучше, чем авторы.",
+    "photo": "lena.jpg",
+    "profile_order": 3
+  },
+  {
+    "member_id": "ceaf9c0a-da18-4287-ba58-19886cc4e568",
+    "name": "Юля",
+    "display_name": "Юля",
+    "desc": "Всегда самая смешная",
+    "photo": "yulya.jpg",
+    "profile_order": 7
+  },
+  {
+    "member_id": "f1a2830d-09a8-4e58-a9c6-e9601e3e5d6e",
+    "name": "Лиза",
+    "display_name": "Лиза",
+    "desc": "Обожает романтические истории и заваривает отличный чай.",
+    "photo": "liza.jpg",
+    "profile_order": 6
+  },
+  {
+    "member_id": "e470f671-7320-4180-8d78-1a0ba61a6de2",
+    "name": "Ксюша",
+    "display_name": "Ксюша"
+  },
+  {
+    "member_id": "06e9537a-afe2-444e-9314-e46642591aeb",
+    "name": "Ксения",
+    "display_name": "Ксения"
+  }
+]

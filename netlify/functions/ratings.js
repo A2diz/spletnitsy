@@ -18,7 +18,9 @@ const emptyState = {
   archive: {}
 };
 
+const {publicRatings}=require('../../lib/public-ratings.cjs');
 function buildResponse(statusCode, body) {
+  if(body.archive)body={...body,archive:publicRatings(body).archive};
   return {
     statusCode,
     headers: {
@@ -309,7 +311,7 @@ exports.handler = async function(event) {
   } catch (error) {
     return buildResponse(500, {
       ok: false,
-      error: error.message || 'Unexpected ratings error'
+      error: 'Unexpected ratings error'
     });
   }
 };

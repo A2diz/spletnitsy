@@ -28,7 +28,7 @@ exports.handler = async function(event) {
     return { statusCode: 400, headers: corsHeaders, body: 'Missing fields' };
   }
 
-  const text = `🌸 *Новая заявка в Сплетницы!*\n\n👤 *Имя:* ${name}\n📱 *Telegram/Instagram:* ${contact}\n📍 *Формат:* ${format}\n📚 *Любимая книга/жанр:* ${fav}`;
+  const text = `🌸 *Новая заявка в клуб «Сплетницы читают»!*\n\n👤 *Имя:* ${name}\n📱 *Telegram/Instagram:* ${contact}\n📍 *Формат:* ${format}\n📚 *Любимая книга/жанр:* ${fav}`;
 
   try {
     await Promise.all(chatIds.map(id =>
