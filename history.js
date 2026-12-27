@@ -2,7 +2,7 @@ let historyData = [];
 window.setHistory = rows => { historyData = rows; };
 
 function meetingRow(entry) {
-  const rating = entry.rating ?? getArchivedRating(entry.title, entry.author) ?? (entry.legacy_key ? getArchivedRating(entry.legacy_key.title,entry.legacy_key.author) : null);
+  const rating = entry.rating ?? null;
   const score = rating == null ? '—' : Number(rating).toLocaleString('ru-RU', {maximumFractionDigits:2});
   const date = entry.date.replace(/ \d{4}$/, '');
   const number=entry.meeting_number==null ? '' : `<span class="archive-number"${entry.number_estimated?' title="Номер рассчитан по месяцам встреч"':''}>№ ${entry.meeting_number}</span>`;

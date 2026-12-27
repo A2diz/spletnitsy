@@ -670,3 +670,5 @@ html:has(#seriesDialog[open]){overflow:hidden}
  .film-info strong{font-size:15px}
  .book-item-date{font-size:11px}
 }
+#bookRatingForm[hidden]{display:none}
+#deleteOwn{margin-top:10px;font:inherit;font-size:13px;border:0;background:none;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px}

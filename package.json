@@ -8,6 +8,7 @@
     "sync:content": "node scripts/sync-content.cjs"
   },
   "dependencies": {
+    "@netlify/blobs": "11.1.15",
     "@supabase/supabase-js": "2.121.0",
     "bcryptjs": "3.0.3",
     "pg": "8.23.1"

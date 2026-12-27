@@ -1,36 +1,48 @@
-const {test} = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-process.env.GITHUB_TOKEN = 'fixture';
-const {handler} = require('../netlify/functions/ratings.js');
-const post = (action, bookKey) => handler({httpMethod:'POST',body:JSON.stringify({action,bookKey,name:'fixture',rating:6})});
-
-test('Polling does not instruct legacy servers to switch books',()=>{
-  const js=fs.readFileSync(require.resolve('../club.js'),'utf8');
-  assert.doesNotMatch(js,/\?bookKey=|persistSharedVote\('syncBook'/);
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {handle,summary,open}=require('../lib/rating-store.cjs');
+const book={id:'b',status:'current',date:'2026-12-26',precision:'day'};
+function fixture(){
+ let state={version:1,books:{b:{votes:{},historical:null},c:{votes:{a:2},historical:8.6}}},rev=0;
+ const store={
+  async get(){return structuredClone(state)},
+  async getWithMetadata(){return {data:structuredClone(state),etag:String(rev)}},
+  async setJSON(k,data,options){if(options.onlyIfMatch!==String(rev))return {modified:false};state=data;rev++;return {modified:true}}
+ };
+ const run=(member,rating,extra={},time='2026-12-26T17:59:59Z')=>handle({
+  store,book,now:()=>new Date(time),authenticate:async()=>({member}),
+  request:new Request('https://example.org',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({book_id:'b',password:'fake',rating,...extra})})
+ });
+ return {store,run,rev:()=>rev};
+}
+test('legacy route is inert and GET cannot switch books or disclose votes',async()=>{
+ const {store,rev}=fixture();
+ assert.equal((await require('../netlify/functions/ratings.js').handler()).statusCode,410);
+ const [status,data]=await handle({book,store,request:{method:'GET'}});
+ assert.equal(status,200);assert.equal(rev(),0);
+ assert.deepEqual(data.scores.c,{count:null,rating:8.6});
+ assert.doesNotMatch(JSON.stringify(data),/votes|member/);
+ assert.doesNotMatch(fs.readFileSync(require.resolve('../club.js'),'utf8'),/localStorage|syncBook|ratings.json/);
 });
-test('Stale readers cannot switch the book or replace votes',async t=>{
-  let state={currentBookKey:'current',currentVotes:[{id:2,name:'other',rating:7}],archive:{}};
-  let writes=0, race=false;
-  t.mock.method(global,'fetch',async(url,options)=>{
-    if(options.method!=='PUT')return Response.json({sha:'abc',content:Buffer.from(JSON.stringify(state)).toString('base64')});
-    writes++;
-    if(race){state.currentBookKey='different';return new Response('',{status:409})}
-    state=JSON.parse(Buffer.from(JSON.parse(options.body).content,'base64'));
-    return Response.json({});
-  });
-  for (const bookKey of ['stale','current','']) {
-    const res=await handler({httpMethod:'GET',queryStringParameters:{bookKey}});
-    assert.equal(JSON.parse(res.body).currentBookKey,'current');
-  }
-  assert.equal((await post('syncBook','stale')).statusCode,400);
-  assert.equal((await post('upsertVote','stale')).statusCode,409);
-  assert.equal((await post('deleteVote','stale')).statusCode,409);
-  assert.equal(writes,0);
-  assert.equal((await post('upsertVote','current')).statusCode,200);
-  assert.deepEqual(state.currentVotes.map(v=>v.rating),[7,6]);
-  race=true;
-  assert.equal((await post('upsertVote','current')).statusCode,409);
-  assert.equal(writes,2);
-  assert.equal(state.currentBookKey,'different');
+test('concurrent votes, retries, edits and deletion are scoped to one member',async()=>{
+ const {store,run,rev}=fixture();
+ await Promise.all([run('m1',4),run('m2',10)]);
+ assert.deepEqual(summary(await store.get()).b,{count:2,rating:7});
+ await run('m1',4);assert.equal(rev(),2);
+ await run('m1',2);await run('m1',null);
+ assert.deepEqual((await store.get()).books.b.votes,{m2:10});
+});
+test('identity forgery, invalid score, wrong book, expired and unknown dates rejected',async()=>{
+ const {rev,run}=fixture();
+ for(const x of [{member_id:'other'},{book_id:'stale'}])assert.ok((await run('m',4,x))[0]>=400);
+ assert.equal((await run(null,7))[0],401);
+ assert.equal((await run('m',11))[0],400);
+ assert.equal((await run('m',7,{},'2026-12-26T18:00:00Z'))[0],409);
+ assert.equal(open({...book,precision:'month'},new Date('2026-12-01')),false);
+ assert.equal(rev(),0);
+});
+test('operator database credentials forbidden in rating API',()=>{
+ const {connect}=require('../lib/rating-auth.cjs');
+ assert.throws(()=>connect('postgres://postgres@db.invalid/postgres','ca'));
 });

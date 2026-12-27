@@ -25,7 +25,7 @@ function build(out){
  fs.mkdirSync(path.join(out,'_data'));
  for(const name of ['current_book','books','members','meetings','legacy-ratings','challenges','challenge-tasks','recommendations'])copy('_data/'+name+'.json');
  const source=path.join(root,'_data/ratings.json');
- const state=fs.existsSync(source)?JSON.parse(fs.readFileSync(source,'utf8')):{currentBookKey:''};
+ const state=fs.existsSync(source)&&fs.statSync(source).isFile()?JSON.parse(fs.readFileSync(source,'utf8')):{currentBookKey:''};
  fs.writeFileSync(path.join(out,'_data/ratings.json'),JSON.stringify(publicRatings(state)));
 }
 if(require.main===module){

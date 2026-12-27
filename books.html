@@ -67,19 +67,16 @@
         <div>Средняя оценка<span id="voteCount"></span></div>
         <div class="club-score" aria-live="polite"><strong id="avgRating">—</strong> / 10</div>
       </div>
-      <details id="voteDetails" hidden>
-        <summary>Оценки участниц</summary>
-        <div id="votesList"></div>
-      </details>
-      <form class="rate-form" id="bookRatingForm">
+      <form class="rate-form" id="bookRatingForm" hidden autocomplete="off">
         <div class="rating-heading"><h3 id="rateTitle">Твоя оценка</h3><output id="selectedRating">— / 10</output></div>
         <div id="starsInput" role="group" aria-labelledby="rateTitle"></div>
         <div class="rating-fields">
-          <input type="text" id="nameInput" placeholder="Твоё имя" aria-label="Твоё имя" required>
+          <input type="password" id="nameInput" autocomplete="off" minlength="4" maxlength="4" placeholder="Пароль участницы" aria-label="Пароль участницы" required>
           <button type="submit" id="submitRating">Оценить</button>
         </div>
-        <p id="ratingStatus" role="status">Загружаем оценки…</p>
+        <button id="deleteOwn" type="button">Удалить мою оценку</button>
       </form>
+      <p id="ratingStatus" role="status">Загружаем оценки…</p>
     </section>
   </div>
   <dialog id="bookDialog" aria-labelledby="detailTitle">
@@ -134,8 +131,7 @@ document.querySelector('[data-filter="high"]').insertAdjacentHTML('afterbegin',r
 let currentFilter='all';
 
 function getBookRating(b) {
-  return b.rating ?? getArchivedRating(b.title,b.author) ??
-    (b.legacy_key ? getArchivedRating(b.legacy_key.title,b.legacy_key.author) : null);
+  return b.rating ?? null;
 }
 
 function getFilteredBooks() {
