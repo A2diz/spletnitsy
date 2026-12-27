@@ -12,7 +12,7 @@ function fixture(){
  };
  const run=(member,rating,extra={},time='2026-12-26T17:59:59Z')=>handle({
   store,book,now:()=>new Date(time),authenticate:async()=>({member}),
-  request:new Request('https://example.org',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({book_id:'b',password:'fake',rating,...extra})})
+  request:new Request('https://example.org',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({book_id:'b',member_id:member||'m',password:'fake',rating,...extra})})
  });
  return {store,run,rev:()=>rev};
 }
@@ -37,6 +37,8 @@ test('identity forgery, invalid score, wrong book, expired and unknown dates rej
  const {rev,run}=fixture();
  for(const x of [{member_id:'other'},{book_id:'stale'}])assert.ok((await run('m',4,x))[0]>=400);
  assert.equal((await run(null,7))[0],401);
+ assert.equal((await run('m',7,{member_id:undefined}))[0],400);
+ assert.equal((await run('m',null,{member_id:'other'}))[0],401);
  assert.equal((await run('m',11))[0],400);
  assert.equal((await run('m',7,{},'2026-12-26T18:00:00Z'))[0],409);
  assert.equal(open({...book,precision:'month'},new Date('2026-12-01')),false);

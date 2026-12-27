@@ -33,7 +33,7 @@ async function loadCatalog() {
     const m=archive.meetings.find(m=>m.book_ids.includes(book.book_id));
     book.meeting_number=m?.number ?? m?.estimated_number ?? estimates.get(book.book_id);
     book.number_estimated=m?.number==null && book.meeting_number!=null;
-    if(m?.precision==='day' && m.status==='past')book.discussion_date=dates.get(book.book_id);
+    if(m?.precision==='day')book.discussion_date=formatDate(m.date);
     book.discussion_month=dates.get(book.book_id) || book.catalog_date;
     if (m?.precision==='day') {
       const label=month.format(new Date(m.date+'T00:00:00Z')).replace(/\s*г\.$/,'');

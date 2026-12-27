@@ -368,11 +368,18 @@ footer .instagram{justify-self:end}
 /* Книга месяца */
 .book-feature{
  display:grid;grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr);
- grid-template-areas:"covers heading" "covers blurb" "rating blurb";
+ grid-template-areas:"visuals heading" "visuals blurb";
  column-gap:5%;padding:clamp(24px,3.8vw,52px);margin-top:22px;border-radius:var(--radius);
  background:linear-gradient(112deg,#ffdfeb,#fffafb 61%);border:1px solid var(--line);box-shadow:var(--shadow)
 }
 .book-heading{grid-area:heading;align-self:end}
+.book-visuals{
+ grid-area:visuals;align-self:start;min-width:0;
+ display:grid;grid-template-areas:"covers" "rating";grid-template-columns:minmax(0,1fr);
+ row-gap:14px
+}
+.book-visuals #ratingBlock{margin-top:0;justify-self:center}
+.book-visuals .editions p{margin-top:14px}
 .book-heading .section-title{color:var(--ink);font-size:clamp(34px,4vw,54px);margin-bottom:8px}
 .book-heading p{color:var(--muted);font-size:17px}
 .book-blurb{grid-area:blurb;font-size:16px;line-height:1.55;color:#61344a;margin:22px 0 0}
@@ -396,7 +403,8 @@ html:has(#coverViewer[open]){overflow:hidden}
 .book-feature.no-edition{display:flex;gap:22px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .no-edition :is(.editions,.book-blurb){display:none}
 @media(max-width:900px){
- .book-feature{grid-template-columns:1fr;grid-template-areas:"heading" "covers" "rating" "blurb";padding:24px 18px}
+ .book-visuals{display:contents}
+ .book-feature{grid-template-columns:1fr;grid-template-areas:"heading" "rating" "covers" "blurb";padding:24px 18px}
  .book-heading{text-align:center}.editions{margin:24px 0 0}.cover-fan{max-width:380px}
  .book-blurb p:first-child{font-size:20px}
  .book-blurb{font-size:15px}
@@ -484,7 +492,7 @@ html:has(#coverViewer[open]){overflow:hidden}
 .catalog .book-heading .section-title{margin:8px 0 4px;line-height:1.08}
 .catalog .book-heading .section-tag{margin:0;color:var(--burgundy)}
 .catalog .cover-fan{max-width:380px}
-#ratingBlock{grid-area:rating;align-self:start;justify-self:center;max-width:460px;width:100%;min-width:0;margin-top:24px;padding:clamp(16px,2vw,26px);background:var(--paper);color:var(--ink)}
+#ratingBlock{grid-area:rating;align-self:start;justify-self:start;max-width:520px;width:100%;min-width:0;margin-top:18px;padding:16px clamp(14px,2vw,24px);background:var(--paper);color:var(--ink)}
 .rating-summary,.rating-heading,.rating-fields{display:flex;align-items:center;gap:10px}
 .rating-summary{font-size:15px;line-height:1.3;font-weight:650}
 .rating-summary svg{flex:none;color:var(--burgundy);transform:rotate(-9deg)}
@@ -497,12 +505,22 @@ html:has(#coverViewer[open]){overflow:hidden}
 #votesList .vote-name{max-width:none;overflow-wrap:anywhere}
 .rate-form{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
 .rating-heading{justify-content:space-between}
-#rateTitle{margin:0;font:400 27px/1.1 var(--script)}
+#rateTitle{margin:0;color:var(--burgundy);font:400 27px/1.1 var(--script)}
 #selectedRating{font:700 14px/1.3 var(--sans);color:var(--burgundy);background:var(--wash);padding:4px 12px;border-radius:var(--pill);white-space:nowrap}
 #starsInput{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));margin:6px -2px 12px}
 #starsInput button{display:grid;place-items:center;cursor:pointer;border:none;background:none;min-width:0;padding:2px;min-height:42px;border-radius:8px;color:var(--rose)}
-#starsInput svg{width:100%;max-width:30px;fill:#f35e93;stroke:currentColor;stroke-width:1.35;stroke-linejoin:round;transition:fill .15s,transform .15s}
+#starsInput svg{width:100%;height:auto;max-width:32px;fill:#f35e93;stroke:currentColor;stroke-width:1.35;stroke-linejoin:round;transition:fill .15s,transform .15s}
 #starsInput .inactive svg{fill:#fff0f5;stroke:#cc7998}
+#starsInput button:focus-visible{outline:2px solid var(--burgundy)}
+.rating-fields{display:grid;grid-template-columns:1.15fr 1fr;gap:12px}
+.rating-fields label{min-width:0;display:grid;gap:5px;font:600 13px/1.4 var(--sans);color:var(--muted)}
+#ratingMember{width:100%;min-width:0;height:44px;background:var(--paper);color:var(--ink);border-radius:12px;border:1px solid var(--line);padding:0 10px}
+#ratingMember,#ratingBlock #nameInput{font:500 16px var(--sans)}
+#ratingMember:focus-visible{outline:2px solid var(--rose)}
+#submitRating{grid-column:1/-1}
+#ratingActions{text-align:center}
+.rating-fields label{text-align:left}
+@media(max-width:420px){.rating-fields{grid-template-columns:1fr}}
 #starsInput button:hover svg{transform:translateY(-2px)}
 #ratingBlock #nameInput{flex:1;min-width:0;width:100%;height:44px;padding:10px 12px}
 #submitRating{padding:10px 18px;min-height:44px}
@@ -510,7 +528,7 @@ html:has(#coverViewer[open]){overflow:hidden}
 @media(max-width:900px){
  .catalog .book-services,.catalog .book-heading .section-tag{justify-content:center}
  .catalog .book-feature{grid-template-columns:minmax(0,1fr)}
- .catalog #ratingBlock{margin:24px auto 0!important}
+ .catalog #ratingBlock{margin:16px auto 0!important}
 }
 @media(max-width:460px){
  .catalog .book-feature{padding:20px 12px}

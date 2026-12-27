@@ -68,20 +68,29 @@ async function loadCurrentBookData() {
   });
 
   updateStarDisplay();
+  const form=document.getElementById('bookRatingForm');
   const result = await fetch(scoresURL,{cache:'no-store',signal:AbortSignal.timeout(10000)});
   if (!result.ok) throw Error('Ratings unavailable');
   const data = await result.json();
   if (!data.scores?.[currentId]) throw Error('Unknown book');
   for(const entry of [...discussed,...history]) {
-    if(data.scores[entry.book_id])entry.rating=data.scores[entry.book_id].rating;
+    if(entry.rating == null && data.scores[entry.book_id])entry.rating=data.scores[entry.book_id].rating;
   }
   window.renderBooks?.();
   window.renderHistory?.();
   showScore(data.scores[currentId]);
-  const form=document.getElementById('bookRatingForm');
   if(form){
+    if(data.open && currentId===data.book_id){
+      const select=document.getElementById('ratingMember');
+      const members=await readContent('members');
+      select.options.length=1;
+      for(const m of members.filter(m=>m.is_active!==false)){
+        select.add(new Option(m.display_name || m.name,m.member_id));
+      }
+      select.onchange=()=>{document.getElementById('nameInput').value='';};
+    }
     form.hidden=!(data.open && currentId===data.book_id);
-    setRatingStatus(form.hidden?'Голосование закрыто.':'Оценку можно изменить до конца дня встречи.',false);
+    setRatingStatus(form.hidden?'Голосование закрыто.':scoresURL==='/api/club-scores'?'Оценка сохранится только на этом компьютере.':'Оценку можно изменить до конца дня встречи.',false);
   }
 }
 
@@ -126,23 +135,26 @@ async function submitRating(remove=false){
   const field=document.getElementById('nameInput');
   const form=document.getElementById('bookRatingForm');
   if(form.hidden || form.dataset.busy)return;
+  const select=document.getElementById('ratingMember');
+  if(!select.reportValidity())return;
   if(!field.reportValidity())return;
   if(!remove && !currentStarRating)return setRatingStatus('Выбери оценку.');
   if(remove && !confirm('Удалить свою оценку?'))return;
   form.dataset.busy='1';
-  const body=JSON.stringify({book_id:currentId,password:field.value,rating:remove?null:currentStarRating});
+  const body=JSON.stringify({book_id:currentId,member_id:select.value,password:field.value,rating:remove?null:currentStarRating});
   field.value='';
   setRatingStatus('Сохраняем…');
   try {
     const response=await fetch(scoresURL,{method:'POST',headers:{'Content-Type':'application/json'},body,redirect:'error',signal:AbortSignal.timeout(15000)});
-    if(response.status===401)return setRatingStatus('Проверь пароль.');
+    if(response.status===401)return setRatingStatus('Проверь имя и пароль.');
     if(response.status===429)return setRatingStatus('Много попыток. Попробуй через пять минут.');
     if(response.status===409)return setRatingStatus('Обнови страницу и проверь срок голосования.');
     if(!response.ok)throw Error();
     showScore((await response.json()).scores[currentId]);
+    select.value='';
     currentStarRating=0;
     updateStarDisplay();
-    setRatingStatus(remove?'Оценка удалена.':'Оценка сохранена.',true);
+    setRatingStatus(remove?'Оценка удалена.':scoresURL==='/api/club-scores'?'Оценка сохранена на этом компьютере.':'Оценка сохранена.',true);
   }catch{setRatingStatus('Не удалось подтвердить сохранение. Обнови страницу.')}
   finally{delete form.dataset.busy}
 }

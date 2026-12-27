@@ -2,6 +2,17 @@
   "timezone": "Asia/Omsk",
   "meetings": [
     {
+      "meeting_id": "73130ead-d4e2-4094-9619-2ce44e67898f",
+      "number": 41,
+      "date": "2027-01-23",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "e6dede7f-d62d-47c6-9de5-146577a2492f"
+      ],
+      "status": "upcoming"
+    },
+    {
       "meeting_id": "f06feb5c-f44c-4889-96ec-7fde04357201",
       "number": 40,
       "date": "2026-12-26",
@@ -10,7 +21,7 @@
       "book_ids": [
         "ff09b886-eabe-498f-a82a-673f6f2107df"
       ],
-      "status": "upcoming"
+      "status": "past"
     },
     {
       "meeting_id": "4666c6a2-45c2-4fa3-8077-79c0d7868108",
@@ -58,6 +69,126 @@
       "status": "past"
     },
     {
+      "meeting_id": "2bf03564-afa3-482d-8ec0-fbebdb677455",
+      "number": null,
+      "date": "2026-07-26",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "dc3fa430-072f-4253-a2df-48520873488c"
+      ],
+      "status": "past",
+      "estimated_number": 35
+    },
+    {
+      "meeting_id": "e0e32297-a92e-4444-bc1f-f5a45f388a37",
+      "number": null,
+      "date": "2026-06-07",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "0a5c558e-5e16-4c1f-b599-1b62979e10a6"
+      ],
+      "status": "past",
+      "estimated_number": 34
+    },
+    {
+      "meeting_id": "24534c9c-6c35-4a62-8d87-cd7db628a060",
+      "number": null,
+      "date": "2026-05-09",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "aee6174c-b284-4d6e-8faa-7d3f261e45c2"
+      ],
+      "status": "past",
+      "estimated_number": 33
+    },
+    {
+      "meeting_id": "9f70cdb3-794c-403a-b83c-495f9bbfbbd1",
+      "number": null,
+      "date": "2026-04-04",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "e0690da7-2ea8-42a2-a385-9c0a81486b94"
+      ],
+      "status": "past",
+      "estimated_number": 32
+    },
+    {
+      "meeting_id": "09ab288a-68c2-4fa1-8426-e8fb135e291f",
+      "number": null,
+      "date": "2026-03-01",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "2d5d50e3-b338-4e48-9afe-f4e150844228"
+      ],
+      "status": "past",
+      "estimated_number": 31
+    },
+    {
+      "meeting_id": "a8942aa8-add9-4f20-be56-95ed074cd010",
+      "number": null,
+      "date": "2026-01-24",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "ecca0662-8844-485a-abce-056c3283f4cf"
+      ],
+      "status": "past",
+      "estimated_number": 30
+    },
+    {
+      "meeting_id": "bea68074-637d-4f5c-b764-3cad8ce164e5",
+      "number": null,
+      "date": "2025-12-13",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "2c537964-d416-4d13-984f-4079378c2af0"
+      ],
+      "status": "past",
+      "estimated_number": 29
+    },
+    {
+      "meeting_id": "eaf966a8-a436-48a2-a602-693e8ba227fd",
+      "number": null,
+      "date": "2025-11-08",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "b245aafb-b1f0-47cd-8dd9-70e4aeb4bff6"
+      ],
+      "status": "past",
+      "estimated_number": 28
+    },
+    {
+      "meeting_id": "251240dd-88ab-40e2-98f7-4efdd1859113",
+      "number": null,
+      "date": "2025-10-18",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "154fcfc0-029c-4aae-a32a-8266ed9604bc"
+      ],
+      "status": "past",
+      "estimated_number": 27
+    },
+    {
+      "meeting_id": "8b3561d2-74bb-4cbc-933b-093b0d281c07",
+      "number": null,
+      "date": "2025-09-24",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "af0a6690-c671-4f99-b6b3-5d1a83aa23ac"
+      ],
+      "status": "past",
+      "estimated_number": 26
+    },
+    {
       "meeting_id": "8dd63ca9-2c93-4089-893c-29c1a9d6b4e9",
       "number": null,
       "estimated_number": 25,
@@ -82,6 +213,78 @@
       "status": "past"
     },
     {
+      "meeting_id": "329b8669-12e2-4430-b20d-ce70bfb9d199",
+      "number": null,
+      "date": "2025-06-01",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "cf2eca67-7238-41c1-a2b5-d655a8250e9e"
+      ],
+      "status": "past",
+      "estimated_number": 23
+    },
+    {
+      "meeting_id": "a1f66aef-5d60-4011-a8c8-190c32c16f9e",
+      "number": null,
+      "date": "2025-05-02",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "ab8d6372-44a2-4e92-b189-42078997f8a3"
+      ],
+      "status": "past",
+      "estimated_number": 22
+    },
+    {
+      "meeting_id": "947feddd-6785-4743-aa87-e05b1af07853",
+      "number": null,
+      "date": "2025-04-13",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "a70ddca9-eca7-4f84-a945-f62868f36129"
+      ],
+      "status": "past",
+      "estimated_number": 21
+    },
+    {
+      "meeting_id": "b2b179db-2138-4481-9888-f42e734d6841",
+      "number": null,
+      "date": "2025-03-16",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "03b2b6de-6daf-471d-b938-213998991134"
+      ],
+      "status": "past",
+      "estimated_number": 20
+    },
+    {
+      "meeting_id": "7c5bec06-fb23-4554-8889-a32fce3675b3",
+      "number": null,
+      "date": "2025-02-09",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "e44340b4-6a6b-4533-8174-9983b19e2da7"
+      ],
+      "status": "past",
+      "estimated_number": 19
+    },
+    {
+      "meeting_id": "5d906de8-c2ad-4339-a8c4-eee083aab0c2",
+      "number": null,
+      "date": "2025-01-26",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "04ac8bad-0e15-4a9f-b24d-5b6ab3eea2df"
+      ],
+      "status": "past",
+      "estimated_number": 18
+    },
+    {
       "meeting_id": "45f8dfa3-0f5f-4039-a198-fdc2b4c9aa07",
       "number": null,
       "estimated_number": 17,
@@ -92,218 +295,208 @@
         "04f409f6-e461-431b-8def-ec7bb3441484"
       ],
       "status": "past"
-    }
-  ],
-  "unresolved": [
-    {
-      "book_id": "dc3fa430-072f-4253-a2df-48520873488c",
-      "source_date": "Июль 2026",
-      "precision": "month",
-      "estimated_number": 35
     },
     {
-      "book_id": "0a5c558e-5e16-4c1f-b599-1b62979e10a6",
-      "source_date": "Июнь 2026",
-      "precision": "month",
-      "estimated_number": 34
-    },
-    {
-      "book_id": "aee6174c-b284-4d6e-8faa-7d3f261e45c2",
-      "source_date": "Май 2026",
-      "precision": "month",
-      "estimated_number": 33
-    },
-    {
-      "book_id": "e0690da7-2ea8-42a2-a385-9c0a81486b94",
-      "source_date": "Апрель 2026",
-      "precision": "month",
-      "estimated_number": 32
-    },
-    {
-      "book_id": "2d5d50e3-b338-4e48-9afe-f4e150844228",
-      "source_date": "Март 2026",
-      "precision": "month",
-      "estimated_number": 31
-    },
-    {
-      "book_id": "ecca0662-8844-485a-abce-056c3283f4cf",
-      "source_date": "Январь 2026",
-      "precision": "month",
-      "estimated_number": 30
-    },
-    {
-      "book_id": "2c537964-d416-4d13-984f-4079378c2af0",
-      "source_date": "Декабрь 2025",
-      "precision": "month",
-      "estimated_number": 29
-    },
-    {
-      "book_id": "b245aafb-b1f0-47cd-8dd9-70e4aeb4bff6",
-      "source_date": "Ноябрь 2025",
-      "precision": "month",
-      "estimated_number": 28
-    },
-    {
-      "book_id": "154fcfc0-029c-4aae-a32a-8266ed9604bc",
-      "source_date": "Октябрь 2025",
-      "precision": "month",
-      "estimated_number": 27
-    },
-    {
-      "book_id": "af0a6690-c671-4f99-b6b3-5d1a83aa23ac",
-      "source_date": "Сентябрь 2025",
-      "precision": "month",
-      "estimated_number": 26
-    },
-    {
-      "book_id": "cf2eca67-7238-41c1-a2b5-d655a8250e9e",
-      "source_date": "Июнь 2025",
-      "precision": "month",
-      "estimated_number": 23
-    },
-    {
-      "book_id": "ab8d6372-44a2-4e92-b189-42078997f8a3",
-      "source_date": "Май 2025",
-      "precision": "month",
-      "estimated_number": 22
-    },
-    {
-      "book_id": "a70ddca9-eca7-4f84-a945-f62868f36129",
-      "source_date": "Апрель 2025",
-      "precision": "month",
-      "estimated_number": 21
-    },
-    {
-      "book_id": "03b2b6de-6daf-471d-b938-213998991134",
-      "source_date": "Март 2025",
-      "precision": "month",
-      "estimated_number": 20
-    },
-    {
-      "book_id": "e44340b4-6a6b-4533-8174-9983b19e2da7",
-      "source_date": "Февраль 2025",
-      "precision": "month",
-      "estimated_number": 19
-    },
-    {
-      "book_id": "04ac8bad-0e15-4a9f-b24d-5b6ab3eea2df",
-      "source_date": "Январь 2025",
-      "precision": "month",
-      "estimated_number": 18
-    },
-    {
-      "book_id": "2e02acf8-d561-49ac-b9bc-d5408bc4d840",
-      "source_date": "Ноябрь 2024",
-      "precision": "month",
+      "meeting_id": "756e1a4a-5f57-4d1f-ae98-1b3928cad248",
+      "number": null,
+      "date": "2024-11-16",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "2e02acf8-d561-49ac-b9bc-d5408bc4d840"
+      ],
+      "status": "past",
       "estimated_number": 16
     },
     {
-      "book_id": "a7248b6e-6d94-40e5-89a7-a34e4620badc",
-      "source_date": "Октябрь 2024",
-      "precision": "month",
+      "meeting_id": "4901560b-4c0c-4988-b1ca-f68c7d7f6537",
+      "number": null,
+      "date": "2024-10-19",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "a7248b6e-6d94-40e5-89a7-a34e4620badc"
+      ],
+      "status": "past",
       "estimated_number": 15
     },
     {
-      "book_id": "cbad20a4-fe06-42db-8aa6-4b6098742c4d",
-      "source_date": "Сентябрь 2024",
-      "precision": "month",
+      "meeting_id": "9d496892-4743-4001-8dec-94281c26fb62",
+      "number": null,
+      "date": "2024-09-14",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "cbad20a4-fe06-42db-8aa6-4b6098742c4d"
+      ],
+      "status": "past",
       "estimated_number": 14
     },
     {
-      "book_id": "6e28714d-349a-448c-8d5c-834f704f6698",
-      "source_date": "Август 2024",
-      "precision": "month",
+      "meeting_id": "ac52c9e4-6c88-427e-b281-7aa43b90f21d",
+      "number": null,
+      "date": "2024-08-17",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "6e28714d-349a-448c-8d5c-834f704f6698"
+      ],
+      "status": "past",
       "estimated_number": 13
     },
     {
-      "book_id": "7fa152da-d023-4fa2-8c4a-a1409abe2847",
-      "source_date": "Июль 2024",
-      "precision": "month",
+      "meeting_id": "5bd801db-3638-4fcc-af70-655869b07219",
+      "number": null,
+      "date": "2024-07-06",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "7fa152da-d023-4fa2-8c4a-a1409abe2847",
+        "2c2d7c83-d772-4576-adb2-b7c7d3dc25e4",
+        "b256347c-7532-4593-ab87-5cf885867d6d"
+      ],
+      "status": "past",
       "estimated_number": 12
     },
     {
-      "book_id": "2c2d7c83-d772-4576-adb2-b7c7d3dc25e4",
-      "source_date": "Июль 2024",
-      "precision": "month",
-      "estimated_number": 12
-    },
-    {
-      "book_id": "b256347c-7532-4593-ab87-5cf885867d6d",
-      "source_date": "Июль 2024",
-      "precision": "month",
-      "estimated_number": 12
-    },
-    {
-      "book_id": "e142d80b-3ad1-4158-830c-528dba7f7889",
-      "source_date": "Июнь 2024",
-      "precision": "month",
+      "meeting_id": "d5800e86-3dc7-41de-ba8c-e21b3f0c1834",
+      "number": null,
+      "date": "2024-06-21",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "e142d80b-3ad1-4158-830c-528dba7f7889"
+      ],
+      "status": "past",
       "estimated_number": 11
     },
     {
-      "book_id": "59d6ba7a-f579-4f9d-862c-f2ac6a340c48",
-      "source_date": "Июнь 2024",
-      "precision": "month",
-      "estimated_number": 11
+      "meeting_id": "8e59937f-6f3a-433d-9647-6dc5090f4d31",
+      "number": null,
+      "date": "2024-06-01",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "59d6ba7a-f579-4f9d-862c-f2ac6a340c48"
+      ],
+      "status": "past",
+      "estimated_number": 10
     },
+    {
+      "meeting_id": "1768f3de-02a2-4bb2-a494-a83bd988989c",
+      "number": null,
+      "date": "2024-02-22",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "8d75e831-71b8-4621-8ea0-1380d80806c5"
+      ],
+      "status": "past",
+      "estimated_number": 9
+    },
+    {
+      "meeting_id": "c269f9d8-d6e4-4bda-adb5-9d6e1dff0d03",
+      "number": null,
+      "date": "2024-01-27",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "0bf02894-e843-4368-aa4d-631a7603a56d"
+      ],
+      "status": "past",
+      "estimated_number": 8
+    },
+    {
+      "meeting_id": "89acf8c2-b40a-41e1-ab5d-ab8525019c9c",
+      "number": null,
+      "date": "2023-12-25",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "03ea2ce5-5c7d-4ff5-9e69-e913753cb399"
+      ],
+      "status": "past",
+      "estimated_number": 7
+    },
+    {
+      "meeting_id": "b9744b3e-af5a-476e-8159-5356a86e5b90",
+      "number": null,
+      "date": "2023-11-18",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "9f74b9dc-0202-41ad-9f59-4c5c6951f196"
+      ],
+      "status": "past",
+      "estimated_number": 6
+    },
+    {
+      "meeting_id": "b922b5dc-0223-48a8-aadd-96ffdbd5847e",
+      "number": null,
+      "date": "2023-11-01",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "791c2a39-58bf-45e9-bb7d-20b8a8d362e5"
+      ],
+      "status": "past",
+      "estimated_number": 5
+    },
+    {
+      "meeting_id": "4b09b3a3-4310-43ba-b1e7-f5093398246b",
+      "number": null,
+      "date": "2023-10-07",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "2bc22304-4c8a-4d09-a137-1cec61b38e3c"
+      ],
+      "status": "past",
+      "estimated_number": 4
+    },
+    {
+      "meeting_id": "c792f7b2-2880-409a-a2e9-5bf664e27692",
+      "number": null,
+      "date": "2023-09-17",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "d1edcc49-5327-4aac-85ef-afeabc7157cf"
+      ],
+      "status": "past",
+      "estimated_number": 3
+    },
+    {
+      "meeting_id": "dd44c8db-c1ff-4805-b4cf-b027f0262566",
+      "number": null,
+      "date": "2023-07-26",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "3eaf60f5-a167-48ed-969f-44f56c3e8640"
+      ],
+      "status": "past",
+      "estimated_number": 2
+    },
+    {
+      "meeting_id": "cc74bb8d-6326-4be0-a225-66b4c0a7ff9d",
+      "number": null,
+      "date": "2023-07-07",
+      "precision": "day",
+      "place": null,
+      "book_ids": [
+        "a7f146eb-de7b-4a3d-9822-9b63c7f0a285"
+      ],
+      "status": "past",
+      "estimated_number": 1
+    }
+  ],
+  "unresolved": [
     {
       "book_id": "7f46bb42-b781-4b16-9421-0e3d5ad09cc3",
       "source_date": "Май 2024",
       "precision": "month",
       "estimated_number": 13
-    },
-    {
-      "book_id": "8d75e831-71b8-4621-8ea0-1380d80806c5",
-      "source_date": "Февраль 2024",
-      "precision": "month",
-      "estimated_number": 10
-    },
-    {
-      "book_id": "0bf02894-e843-4368-aa4d-631a7603a56d",
-      "source_date": "Январь 2024",
-      "precision": "month",
-      "estimated_number": 9
-    },
-    {
-      "book_id": "03ea2ce5-5c7d-4ff5-9e69-e913753cb399",
-      "source_date": "Декабрь 2023",
-      "precision": "month",
-      "estimated_number": 8
-    },
-    {
-      "book_id": "9f74b9dc-0202-41ad-9f59-4c5c6951f196",
-      "source_date": "Ноябрь 2023",
-      "precision": "month",
-      "estimated_number": 7
-    },
-    {
-      "book_id": "791c2a39-58bf-45e9-bb7d-20b8a8d362e5",
-      "source_date": "Ноябрь 2023",
-      "precision": "month",
-      "estimated_number": 7
-    },
-    {
-      "book_id": "2bc22304-4c8a-4d09-a137-1cec61b38e3c",
-      "source_date": "Октябрь 2023",
-      "precision": "month",
-      "estimated_number": 6
-    },
-    {
-      "book_id": "d1edcc49-5327-4aac-85ef-afeabc7157cf",
-      "source_date": "Сентябрь 2023",
-      "precision": "month",
-      "estimated_number": 5
-    },
-    {
-      "book_id": "3eaf60f5-a167-48ed-969f-44f56c3e8640",
-      "source_date": "Июль 2023",
-      "precision": "month",
-      "estimated_number": 4
-    },
-    {
-      "book_id": "a7f146eb-de7b-4a3d-9822-9b63c7f0a285",
-      "source_date": "Июль 2023",
-      "precision": "month",
-      "estimated_number": 4
     }
   ]
 }

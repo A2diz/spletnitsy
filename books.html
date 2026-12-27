@@ -56,28 +56,38 @@
         <a target="_blank" rel="noopener noreferrer" title="Bookpine"><img width="36" height="36" src="images/services/bookpine.png" alt="Bookpine"></a>
       </div>
     </div>
-    <div class="editions" role="group" aria-label="Обложки разных изданий">
-      <div class="cover-fan"></div>
-      <p>Нажми на обложку, чтобы рассмотреть её поближе.</p>
+    <div class="book-visuals">
+      <section id="ratingBlock" aria-label="Оценки книги">
+        <div class="rating-summary">
+          <span id="averageStar"></span>
+          <div>Средняя оценка<span id="voteCount"></span></div>
+          <div class="club-score" aria-live="polite"><strong id="avgRating">—</strong> / 10</div>
+        </div>
+        <form class="rate-form" id="bookRatingForm" hidden autocomplete="off">
+          <div class="rating-heading"><h3 id="rateTitle">Поставить оценку</h3><output id="selectedRating">— / 10</output></div>
+          <div id="starsInput" role="group" aria-labelledby="rateTitle"></div>
+          <div id="ratingActions">
+            <div class="rating-fields">
+              <label>Имя
+                <select id="ratingMember" required><option value="" disabled selected>Выбери имя</option></select>
+              </label>
+              <label>Пароль
+                <input type="password" id="nameInput" autocomplete="off" minlength="4" maxlength="4" placeholder="4 символа" required>
+              </label>
+              <button type="submit" id="submitRating">Сохранить оценку</button>
+            </div>
+            <button id="deleteOwn" type="button">Удалить мою оценку</button>
+          </div>
+        </form>
+        <p id="ratingStatus" role="status">Загружаем оценки…</p>
+      </section>
+      <div class="editions" role="group" aria-label="Обложки разных изданий">
+        <div class="cover-fan"></div>
+        <p>Нажми на обложку, чтобы рассмотреть её поближе.</p>
+      </div>
     </div>
     <div class="book-copy"><div id="currentFacts"></div><div class="book-blurb"></div><div id="currentScreen"></div></div>
-    <section id="ratingBlock" aria-label="Оценки книги">
-      <div class="rating-summary">
-        <span id="averageStar"></span>
-        <div>Средняя оценка<span id="voteCount"></span></div>
-        <div class="club-score" aria-live="polite"><strong id="avgRating">—</strong> / 10</div>
-      </div>
-      <form class="rate-form" id="bookRatingForm" hidden autocomplete="off">
-        <div class="rating-heading"><h3 id="rateTitle">Твоя оценка</h3><output id="selectedRating">— / 10</output></div>
-        <div id="starsInput" role="group" aria-labelledby="rateTitle"></div>
-        <div class="rating-fields">
-          <input type="password" id="nameInput" autocomplete="off" minlength="4" maxlength="4" placeholder="Пароль участницы" aria-label="Пароль участницы" required>
-          <button type="submit" id="submitRating">Оценить</button>
-        </div>
-        <button id="deleteOwn" type="button">Удалить мою оценку</button>
-      </form>
-      <p id="ratingStatus" role="status">Загружаем оценки…</p>
-    </section>
+
   </div>
   <dialog id="bookDialog" aria-labelledby="detailTitle">
     <button class="detail-close" type="button" aria-label="Закрыть карточку">×</button>
