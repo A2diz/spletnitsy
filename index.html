@@ -44,7 +44,7 @@
   <ul class="nav-links" id="navLinks">
     <li><a href="./#about">О клубе</a></li>
     <li><a href="books.html">Книги</a></li>
-    <li><a href="history.html">Встречи</a></li>
+    <li><a href="bingo.html">Бинго</a></li>
     <li><a class="nav-join" href="#join" aria-haspopup="dialog">Вступить
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 21C9 18 2 13.5 2 8a5.4 5.4 0 0 1 10-2.8A5.4 5.4 0 0 1 22 8c0 5.5-7 10-10 13Z"/>
@@ -78,7 +78,41 @@
     </div>
   </div>
 
-  <img class="hero-art" src="images/readers.png" width="1402" height="1122" fetchpriority="high" alt="Две подруги переглядываются поверх раскрытой розовой книги">
+  <svg class="hero-art" viewBox="0 0 540 410" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="leaf" x2="1" y2="1"><stop stop-color="#b5bd9b"/><stop offset="1" stop-color="#71866e"/></linearGradient>
+      <linearGradient id="paper"><stop stop-color="#fffcf1"/><stop offset=".83" stop-color="#fff5e0"/><stop offset="1" stop-color="#ecccb4"/></linearGradient>
+      <g id="sprig" fill="url(#leaf)">
+        <path d="M0 0Q-42-79 0-186" stroke="#71866e" stroke-width="2.4" fill="none"/>
+        <path d="M-14-42Q-62-44-66-102Q-20-88-14-42M-17-66Q-15-110 23-125Q20-83-17-66M-15-105Q-53-124-44-169Q-10-149-15-105M-6-152Q-21-184 16-220Q24-177-6-152M-10-132Q15-177 46-166Q32-138-10-132"/>
+      </g>
+      <g id="bloom">
+        <g fill="#e9a1aa">
+          <ellipse cy="-14" rx="10" ry="17"/><ellipse cy="-14" rx="10" ry="17" transform="rotate(72)"/><ellipse cy="-14" rx="10" ry="17" transform="rotate(144)"/><ellipse cy="-14" rx="10" ry="17" transform="rotate(216)"/><ellipse cy="-14" rx="10" ry="17" transform="rotate(288)"/>
+        </g><circle r="8" fill="#c08238"/><circle cx="-2" cy="-2" r="4" fill="#ffda91"/>
+      </g>
+      <g id="pages" stroke-linejoin="round">
+        <path d="M270 348Q189 299 47 316L76 163Q199 140 270 218Z" fill="#9b3b56" stroke="#9b3b56" stroke-width="15"/>
+        <path d="M270 343Q192 293 54 308L85 154Q207 139 270 205Z" fill="#f3cdaf" stroke="#e1ae97" stroke-width="2"/>
+        <path d="M63 300Q188 283 270 338M70 291Q183 276 270 334M76 283Q188 267 270 331" stroke="#fffae9" stroke-width="3" fill="none"/>
+        <path d="M270 329Q200 266 73 276L107 115Q212 106 270 193Z" fill="url(#paper)" stroke="#efcfbf" stroke-width="2"/>
+        <path d="M126 156q72 1 116 40m-120-23q72 1 120 38m-124-21q72 1 124 36m-128-19q72 1 128 34m-132-17q72 0 132 32m-136-16q50 0 90 14" stroke="#d7a98f" stroke-width="3" stroke-linecap="round" fill="none" opacity=".58"/>
+      </g>
+    </defs>
+    <circle cx="274" cy="210" r="178" fill="#f7d8d6"/>
+    <ellipse cx="273" cy="338" rx="217" ry="16" fill="#a74c6420"/>
+    <use href="#sprig" transform="translate(203 227) rotate(-35) scale(.89)"/>
+    <use href="#sprig" transform="translate(276 235) rotate(17) scale(.95)"/>
+    <use href="#sprig" transform="translate(349 224) rotate(38) scale(.91)"/>
+    <path d="M244 201Q217 94 197 79M235 212Q213 146 248 47M325 209Q349 115 404 79" fill="none" stroke="#848967" stroke-width="3"/>
+    <use href="#bloom" transform="translate(198 81) rotate(-14) scale(1.2)"/>
+    <use href="#bloom" transform="translate(249 48) scale(.63)"/>
+    <use href="#bloom" transform="translate(406 81) rotate(19) scale(.83)"/>
+    <g transform="rotate(-5 270 258)">
+      <use href="#pages"/><use href="#pages" transform="translate(540 0) scale(-1 1)"/>
+    </g>
+    <path d="m43 179 5 17 13 4-13 4-5 17-5-17-13-4 13-4ZM489 73l4 15 13 4-13 4-4 15-4-15-13-4 13-4ZM449 327l4 12 10 3-10 3-4 12-4-12-10-3 10-3Z" fill="#c68e4c"/>
+  </svg>
 </section>
 
 <!-- ABOUT -->
@@ -96,67 +130,22 @@
     </div>
     <div class="about-features reveal">
       <article class="feature-card">
-        <svg class="feature-art" aria-hidden="true" viewBox="0 0 124 90">
-          <g transform="rotate(-9 42 46)">
-            <rect x="14" y="12" width="49" height="62" rx="6" fill="#ef79a0"/>
-            <path d="M62 64H21a5 5 0 0 0 0 10h41q-3-5 0-10Z" fill="#fff9ee"/>
-            <path d="M23 13v50m10 5h9v13l-4.5-4-4.5 4Z" fill="#ffdf91"/>
-            <path d="M42 49C22 34 37 26 42 35C50 25 61 36 42 49Z" fill="#fff9ee"/>
-          </g>
-          <rect x="55" y="19" width="42" height="57" rx="6" fill="#c6a9ec"/>
-          <rect x="60" y="25" width="32" height="41" rx="2" fill="#fff9ee"/>
-          <path d="M66 33h19m-19 6h19m-19 6h13m-5 26h4"/>
-          <g transform="rotate(12 92 62)">
-            <path d="M74 66v-7a18 18 0 0 1 36 0v7" fill="none" stroke-width="7"/>
-            <path d="M74 66v-7a18 18 0 0 1 36 0v7" fill="none" stroke="#ffb5ce" stroke-width="3"/>
-            <rect x="70" y="60" width="11" height="18" rx="5" fill="#ff92b5"/>
-            <rect x="103" y="60" width="11" height="18" rx="5" fill="#ff92b5"/>
-          </g>
-          <path class="glint" d="M107 7q1 10 9 11-8 1-9 11-1-10-9-11 8-1 9-11M69 2q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7"/>
-        </svg>
+        <svg class="feature-art" viewBox="0 0 100 100" aria-hidden="true" fill="none"><path fill="#f794b4" d="M7 25Q30 19 50 32Q70 19 93 25V83Q72 79 50 90Q28 79 7 83Z"/><path fill="#fff9e9" d="M50 29Q33 15 13 18V75Q32 73 50 85Q68 73 87 75V18Q67 15 50 29ZM50 29V85"/><path d="M22 35l18 5m-18 7 18 5m-18 7 11 3M60 40l18-5m-18 17 18-5m-18 17 10-3"/></svg>
         <h3 class="feature-title">Любой формат</h3>
         <p class="feature-desc">Бумажные книги, электронные книги и аудиокниги</p>
       </article>
       <article class="feature-card">
-        <svg class="feature-art" aria-hidden="true" viewBox="0 0 124 90">
-          <g transform="rotate(18 58 45)">
-            <circle cx="58" cy="45" r="34" fill="#fdf9ff"/>
-            <ellipse cx="58" cy="45" rx="17" ry="34" fill="#e1cafa"/>
-            <path d="M58 11v68M24 45h68M29 27q29 10 58 0M29 63q29-10 58 0" fill="none"/>
-          </g>
-          <path d="M24 38C-34 91 80 61 98 29" fill="none" stroke-dasharray="4 5"/>
-          <path d="m76 19 39-12-13 34-8-13-10 5 2-9Z" fill="#ff86ab"/>
-          <path d="M86 24l29-17-21 21" fill="#fff5ed"/>
-          <path class="glint" d="M21 7q1 8 8 9-7 1-8 10-1-9-8-10 7-1 8-9M103 54q1 9 9 11-8 1-9 10-1-9-9-10 8-2 9-11"/>
-        </svg>
+        <svg class="feature-art" viewBox="0 0 100 100" aria-hidden="true" fill="none"><circle cx="50" cy="50" r="37" fill="#b9dbe6"/><path fill="#a2cda8" d="M16 36Q23 17 47 13L44 24 32 30 33 38 25 43 26 50 17 46ZM32 53L46 55 54 63 45 70 40 81 34 71 35 65 29 60ZM59 19L73 21Q84 30 87 46L77 50 70 43 65 51 59 42 51 40 54 32 62 32Z"/><path fill="#ffb5c5" d="M71 83Q52 64 52 54a19 19 0 0 1 38 0Q90 64 71 83Z"/><circle cx="71" cy="54" r="7" fill="#fff6de"/></svg>
         <h3 class="feature-title">Без границ</h3>
         <p class="feature-desc">Омск, Москва, Египет — разные часовые пояса, один книжный клуб</p>
       </article>
       <article class="feature-card">
-        <svg class="feature-art" aria-hidden="true" viewBox="0 0 124 90">
-          <path d="M42 51C42 19 109 18 109 49Q109 61 98 67L104 81 84 73C64 76 42 69 42 51Z" fill="#ff95b9"/>
-          <path d="M13 34C13 2 82 0 82 33Q82 59 41 58L21 69 25 53Q13 48 13 34Z" fill="#fff9ee"/>
-          <path d="M47 47C20 29 38 16 47 29C56 16 75 29 47 47Z" fill="#ed5687"/>
-          <path d="M67 61h.1m9-4h.1m9-4h.1" stroke-width="5"/>
-          <path class="glint" d="M98 4q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10M48 66q1 8 7 9-6 1-7 9-1-8-7-9 6-1 7-9"/>
-        </svg>
+        <svg class="feature-art" viewBox="0 0 100 100" aria-hidden="true" fill="none"><path fill="#ffb5c5" d="M14 49Q0 14 43 13Q82 13 73 45L40 61 19 74 22 57Z"/><path d="M27 29H56M27 39H44"/><path fill="#fff6db" d="M43 69Q24 35 66 36Q99 36 90 65L82 74 86 87 67 78Q51 80 43 69Z"/><path d="M51 57h1m11 0h1m11 0h1" stroke-width="5"/></svg>
         <h3 class="feature-title">Свобода мнений</h3>
         <p class="feature-desc">Одна книга, десятки интерпретаций</p>
       </article>
       <article class="feature-card">
-        <svg class="feature-art" aria-hidden="true" viewBox="0 0 124 90">
-          <g transform="rotate(-6 62 46)">
-            <path d="M99 56H31a10 10 0 0 0 0 20h68Z" fill="#eb6995"/>
-            <path d="M99 60H35a6 6 0 0 0 0 12h64q-4-6 0-12Z" fill="#fffefa"/>
-            <path d="M61 65h12v19l-6-5-6 5Z" fill="#ffca64"/>
-            <path d="M29 36h65a10 10 0 0 1 0 20H29Z" fill="#b9a2d9"/>
-            <path d="M29 40h60a6 6 0 0 1 0 12H29q4-6 0-12Z" fill="#fffefa"/>
-            <path d="M40 46h32m8 0h8M37 66h16m27 0h10" stroke="#bd8f88" stroke-width="1.5"/>
-            <rect x="25" y="16" width="68" height="20" rx="6" fill="#ffb5ce"/>
-            <path d="M36 17v18m6-18v18m37-18v18m6-18v18M60 32c-12-8-4-14 0-9 5-5 12 1 0 9Z" fill="#fff6ec"/>
-          </g>
-          <path class="glint" d="M13 21q0 10 8 11-8 1-8 10-1-9-8-10 7-1 8-11M105 4q0 8 7 9-7 1-7 9-1-8-7-9 6-1 7-9"/>
-        </svg>
+        <svg class="feature-art" viewBox="0 0 100 100" aria-hidden="true" fill="none"><rect x="12" y="21" width="21" height="62" rx="4" fill="#fba8bd"/><rect x="33" y="12" width="19" height="71" rx="4" fill="#ffda88"/><path fill="#afcdbc" d="M54 26L73 20 91 77 72 83Z"/><path d="M12 32H33M12 72H33M33 21H52M33 66H52M57 35L76 29M69 74L88 68"/><path fill="#fff9ef" d="m22 43 5 8-5 8-5-8Z"/></svg>
         <h3 class="feature-title">Любые жанры</h3>
         <p class="feature-desc">От классики до фанфиков</p>
       </article>
@@ -164,6 +153,26 @@
   </div>
     <section id="rules" aria-label="Правила клуба">
       <div class="rule-page playful">
+        <div class="rule-chapter">Глава первая</div>
+        <svg class="tea-books" viewBox="0 0 120 96" fill="none" stroke="#762342" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <g transform="rotate(-5 60 70)">
+            <path d="M105 67H24a9 9 0 0 0 0 18h81Z" fill="#eb7496"/>
+            <path d="M105 71H25a5 5 0 0 0 0 10h80q-3-5 0-10Z" fill="#fff9e6"/>
+            <path d="M36 76h62" stroke="#dda38b" stroke-width="1.2"/>
+            <path d="M80 71v20l6-5 6 5V71" fill="#bc2254"/>
+          </g>
+          <g transform="rotate(4 60 58)">
+            <path d="M24 49h71a9 9 0 0 1 0 18H24Z" fill="#edae48"/>
+            <path d="M24 53h70a5 5 0 0 1 0 10H24q4-5 0-10Z" fill="#fff9e6"/>
+            <path d="M31 58h46" stroke="#dda38b" stroke-width="1.2"/>
+          </g>
+          <path d="M80 23c22-8 17 18-5 17" stroke-width="4"/>
+          <path d="M35 21q2 28 23 28T81 21Z" fill="#ffc0d1"/>
+          <ellipse cx="58" cy="21" rx="23" ry="4" fill="#ae663d"/>
+          <path d="M58 41c-14-9-5-16 0-10 5-6 14 1 0 10" fill="#b11750" stroke="none"/>
+          <path d="M52 14c-7-6 6-6 0-12m12 13c-5-4 3-6 1-10" stroke="#bf6b80"/>
+          <path d="m18 27 2 7 6 2-6 2-2 7-2-7-6-2 6-2ZM98 5l1 5 5 1-5 2-1 5-2-5-4-2 4-1Z" fill="#f8c963" stroke-width="1.4"/>
+        </svg>
         <h2>Наши <em>правила</em></h2>
         <ol>
           <li>Быть честными.</li>
@@ -174,46 +183,48 @@
           <li>Рассказывать всем о нашем самом крутом книжном клубе.</li>
           <li>Обязательно оценивать каждую книгу по всем стандартным шкалам — с максимальной оценкой в 1, 5, 10, 100 и 1000 баллов. Кастомные шкалы приветствуются.</li>
         </ol>
-        <div class="star-divider" aria-hidden="true">*******</div>
         <p class="alice-note">Нарушители правил получают лёгкий щелбан и осуждающий взгляд от Алисы.</p>
+        <span class="folio" aria-hidden="true">1</span>
       </div>
       <div class="rule-page serious">
-        <svg class="ribbon" viewBox="0 0 42 74" aria-hidden="true"><path fill="#b21d55" d="M1 0h40v74L21 60 1 74Z"/><path fill="#ffdaea" d="M21 43C-2 26 17 20 21 29C25 20 44 26 21 43"/></svg>
-        <h2>Серьёзные правила книжного клуба <em>«Сплетницы читают»</em></h2>
-        <details open>
+        <svg class="ribbon" viewBox="0 0 42 74" aria-hidden="true"><path fill="#ed87a6" stroke="#67243e" stroke-width="2.5" d="M2 1h38v70L21 58 2 71Z"/><path fill="#ffdaea" d="M21 43C-2 26 17 20 21 29C25 20 44 26 21 43"/></svg>
+        <div class="rule-chapter">Глава вторая</div>
+        <h2>А если <em>серьёзно</em></h2>
+        <details name="club-rules">
           <summary>1. Каждой сплетнице — слово</summary>
           <p>Нас много, поэтому в начале встречи у каждой есть примерно три минуты, чтобы поделиться своим мнением о книге. За временем каждая следит сама. Первой выступает участница, которая выбрала книгу. Дальше порядок выступлений определяем случайным образом.</p>
         </details>
-        <details>
+        <details name="club-rules">
           <summary>2. Приходим готовыми</summary>
           <p>Приходим на встречу на чилле и готовыми к обсуждению и осуждению. Если не успела прочитать книгу, подготовься хотя бы морально. Главное — участвовать.</p>
         </details>
-        <details>
+        <details name="club-rules">
           <summary>3. Вопросы в студию</summary>
           <p>За один-два дня до встречи каждая участница отправляет в чат хотя бы один вопрос для обсуждения.</p>
           <p>Вопросы могут быть любыми, лишь бы они были связаны с книгой или навеяны ею. Вот два примера: «Ты бы искала своего ребёнка на месте Биргит?» и «Ты бы съела крысу ради выживания?»</p>
         </details>
-        <details>
+        <details name="club-rules">
           <summary>4. Повестка встречи</summary>
           <p>Перед каждой встречей мы составляем повестку. В неё входят вопросы участниц и два постоянных вопроса.</p>
           <p><strong>1. Что интересного удалось узнать об авторе?</strong> По желанию делимся фактами из биографии автора, рассказываем о других его книгах или пересказываем сплетни литературного мира.</p>
           <p><strong>2. Кто что читал в этом месяце?</strong> Делимся впечатлениями, рекомендациями и антирекомендациями.</p>
           <p>За повесткой может следить участница, которая выбрала книгу, или любой другой человек, готовый взять это на себя.</p>
         </details>
-        <details>
+        <details name="club-rules">
           <summary>5. Выбор следующей книги</summary>
           <p>В конце каждой встречи мы выбираем следующую книгу. Пока делаем это по очереди. Когда круг закончится, придумаем что-нибудь новенькое.</p>
         </details>
-        <details>
+        <details name="club-rules">
           <summary>6. Дата следующей встречи</summary>
           <p>На каждой встрече мы выбираем дату следующей и больше её не меняем.</p>
           <p>Нас много, и найти день, который подойдёт всем, не всегда просто. Поэтому мы стараемся выбрать дату, удобную для большинства. Просим уважать время и планы друг друга.</p>
           <p>Если у вас не получится прийти, ничего страшного — будем ждать вас на следующей встрече.</p>
         </details>
-        <details>
+        <details name="club-rules">
           <summary>7. Самое важное правило</summary>
           <p>Все участницы клуба обязаны лайкать наши посты в Instagram!</p>
         </details>
+        <span class="folio" aria-hidden="true">2</span>
       </div>
     </section>
 </section>
@@ -240,18 +251,19 @@
         </div>
         <div class="meeting-detail">
           <svg class="meeting-detail-icon" viewBox="0 0 40 40" aria-hidden="true">
-            <path d="M20 34Q8 22 8 17a12 12 0 0 1 24 0q0 5-12 17Z" fill="#ff99bc"/>
+            <path d="M20 34Q8 22 8 17a12 12 0 0 1 24 0q0 5-12 17Z" fill="#a9d2c1"/>
             <path d="M20 23c-12-9-4-14 0-9 4-5 12 0 0 9Z" fill="#fff8ee"/>
           </svg>
-          <span>Все участницы уже знают, где встречаемся.</span>
+          <span>С местом и временем определимся позже.</span>
         </div>
         <div class="meeting-detail">
           <svg class="meeting-detail-icon" viewBox="0 0 40 40" aria-hidden="true">
-            <path d="M20 23v7m-6 2h12M12 12H6q0 8 9 8m13-8h6q0 8-9 8" fill="none"/>
-            <path d="M11 8h18q0 17-9 17t-9-17Z" fill="#ffd384"/>
-            <path d="m20 11 1.6 3.2 3.4.5-2.5 2.4.6 3.4-3.1-1.6-3.1 1.6.6-3.4-2.5-2.4 3.4-.5Z" fill="#fff6ed" stroke-width="1.1"/>
+            <path d="M20 25v5m-6 4 6-4 6 4" fill="none"/>
+            <rect x="7" y="9" width="26" height="17" rx="2" fill="#eee7ff"/>
+            <rect x="5" y="6" width="30" height="4" rx="2" fill="#ffcc6e"/>
+            <path d="M20 23c-12-8-4-14 0-9 4-5 12 1 0 9Z" fill="#f277a3" stroke-width="1.3"/>
           </svg>
-          <span>Подводим итоги года.</span>
+          <span>Есть идея для презентации? Мы открыты к предложениям!</span>
         </div>
       </div>
     </section>

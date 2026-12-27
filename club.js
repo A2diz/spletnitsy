@@ -151,7 +151,7 @@ async function submitRating(remove=false){
     if(response.status===409)return setRatingStatus('Обнови страницу и проверь срок голосования.');
     if(!response.ok)throw Error();
     showScore((await response.json()).scores[currentId]);
-    select.value='';
+    select.value='';select.dispatchEvent(new Event('refresh'));
     currentStarRating=0;
     updateStarDisplay();
     setRatingStatus(remove?'Оценка удалена.':scoresURL==='/api/club-scores'?'Оценка сохранена на этом компьютере.':'Оценка сохранена.',true);

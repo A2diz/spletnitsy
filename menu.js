@@ -31,11 +31,11 @@ document.addEventListener('click',e=>{
   panel.id = 'joinDialog';
   panel.setAttribute('aria-labelledby', 'joinTitle');
   panel.innerHTML = `
-    <div class="join-head">
+    <div class="dialog-scroll"><div class="join-head">
       <h2 id="joinTitle">Вступить в <em>клуб</em></h2>
       <button type="button" aria-label="Закрыть заявку" autofocus>×</button>
     </div>
-    <p>Расскажи, что любишь читать, и оставь контакт. Мы напишем тебе о ближайшей встрече.</p>
+    <p>Расскажи, что любишь читать, и оставь контакт. Мы напишем тебе о ближайшей встрече</p>
     <form id="joinForm">
       <label>Как тебя зовут?
         <input required name="name" autocomplete="given-name" placeholder="Имя" pattern=".*\\S.*">
@@ -54,10 +54,10 @@ document.addEventListener('click',e=>{
       <label>Что любишь читать?
         <textarea required name="fav" rows="2" placeholder="Любимая книга или жанр"></textarea>
       </label>
-      <label class="consent"><input type="checkbox" required>Я согласна на обработку персональных данных.</label>
+      <label class="consent"><input type="checkbox" required>Я согласна на обработку персональных данных</label>
       <button type="submit" class="form-submit">Отправить заявку →</button>
     </form>
-    <div role="status"></div>`;
+    <div role="status"></div></div>`;
   document.body.append(panel);
   const form = panel.querySelector('form');
   const status = panel.querySelector('[role=status]');
@@ -65,7 +65,7 @@ document.addEventListener('click',e=>{
   const open = () => {
     if (panel.open) return;
     panel.showModal();
-    panel.scrollTop = 0;
+    panel.querySelector(".dialog-scroll").scrollTop = 0;
   };
   document.querySelectorAll('a[href="#join"]').forEach(link => {
     link.addEventListener('click', event => {
@@ -97,12 +97,12 @@ document.addEventListener('click',e=>{
     const fields = Object.fromEntries(new FormData(form));
     for (const key in fields) fields[key] = fields[key].trim();
     if (!fields.fav) {
-      form.elements.fav.setCustomValidity('Укажи название любимой книги или любимый жанр.');
+      form.elements.fav.setCustomValidity('Укажи название любимой книги или любимый жанр');
       form.reportValidity();
       return;
     }
     if (['localhost','127.0.0.1','[::1]',''].includes(location.hostname)) {
-      status.textContent = 'Локальный просмотр. Заявка не отправлена.';
+      status.textContent = 'Локальный просмотр. Заявка не отправлена';
     } else {
       const submit = form.querySelector('button');
       submit.disabled = true;
@@ -113,11 +113,137 @@ document.addEventListener('click',e=>{
         if (!response.ok) throw Error();
         form.reset();
         form.hidden = true;
-        status.textContent = 'Спасибо за заявку! Скоро напишем тебе. ♡';
+        status.textContent = 'Спасибо за заявку! Скоро напишем тебе ♡';
       } catch {
-        status.textContent = 'Заявку не удалось отправить. Попробуй ещё раз.';
+        status.textContent = 'Заявку не удалось отправить. Попробуй ещё раз';
       } finally { submit.disabled = false; }
     }
     status.scrollIntoView({block:'nearest'});
   });
 })();
+
+// Общий список для форм и фильтра. Значение и валидация остаются у select.
+function enhanceSelect(select, index) {
+  if (!HTMLElement.prototype.showPopover) return;
+  const label = select.closest('label');
+  const dialog = select.closest('dialog');
+  const title = select.getAttribute('aria-label') || label.firstChild.textContent.trim();
+  const button = document.createElement('button');
+  const caption = document.createElement('span');
+  const popup = document.createElement('div');
+  const list = document.createElement('div');
+  button.type = 'button';
+  button.className = 'pick';
+  button.setAttribute('role','combobox');
+  button.setAttribute('aria-expanded','false');
+  button.setAttribute('aria-required',String(select.required));
+  button.append(caption);
+  popup.popover = 'manual';
+  popup.className = 'pick-popup';
+  list.id = 'pick-list-' + index;
+  list.setAttribute('role','listbox');
+  list.setAttribute('aria-label',title);
+  button.setAttribute('aria-controls',list.id);
+  popup.append(list);
+  (dialog || document.body).append(popup);
+  select.after(button);
+  select.hidden = true;
+  if (label) {
+    button.id = 'pick-button-' + index;
+    label.htmlFor = button.id;
+  }
+
+  let active;
+  const isOpen = () => popup.matches(':popover-open');
+  function close(){
+    if (isOpen()) popup.hidePopover();
+    button.setAttribute('aria-expanded','false');
+    button.removeAttribute('aria-activedescendant');
+  }
+  function refresh(){
+    close();
+    button.disabled = select.disabled;
+    caption.textContent = select.selectedOptions[0]?.textContent || '';
+    button.setAttribute('aria-label',title + ', ' + caption.textContent);
+    if (select.validity.valid) button.removeAttribute('aria-invalid');
+  }
+  function highlight(i){
+    const choices = list.children;
+    active = (i + choices.length) % choices.length;
+    const item = choices[active];
+    list.querySelector('.highlight')?.classList.remove('highlight');
+    item.classList.add('highlight');
+    button.setAttribute('aria-activedescendant',item.id);
+    item.scrollIntoView({block:'nearest'});
+  }
+  function open(){
+    list.replaceChildren();
+    for (const option of select.options) {
+      if (option.disabled || (!option.value && select.required)) continue;
+      const item = document.createElement('div');
+      item.setAttribute('role','option');
+      item.id = list.id + '-' + option.index;
+      item.setAttribute('aria-selected',String(option.selected));
+      if (option.icon) item.innerHTML = option.icon;
+      item.append(document.createTextNode(option.textContent));
+      item.onclick = () => {
+        select.selectedIndex = option.index;
+        select.dispatchEvent(new Event('input',{bubbles:true}));
+        select.dispatchEvent(new Event('change',{bubbles:true}));
+        button.focus({preventScroll:true});
+      };
+      list.append(item);
+    }
+    if (!list.childElementCount) return;
+    button.focus({preventScroll:true});
+    const rect = button.getBoundingClientRect();
+    const bounds = dialog?.getBoundingClientRect();
+    const left = (bounds?.left ?? 0) + 12;
+    const right = (bounds?.right ?? document.documentElement.clientWidth) - 12;
+    const bottom = (bounds?.bottom ?? innerHeight) - 14;
+    const top = (bounds?.top ?? 0) + 14;
+    const below = bottom - rect.bottom - 6, above = rect.top - top - 6;
+    const up = below < Math.min(250,list.childElementCount*44+22) && above > below;
+    const width = Math.min(right-left,Math.max(rect.width,202));
+    const space = Math.min(372,up ? above : below);
+    Object.assign(popup.style,{
+      width:width+'px',left:Math.max(left,Math.min(rect.left,right-width))+'px',
+      top:up?'auto':rect.bottom+6+'px',bottom:up?innerHeight-rect.top+6+'px':'auto'
+    });
+    list.style.maxHeight = Math.max(44,Math.floor((space-22)/44)*44)+'px';
+    popup.showPopover();
+    button.setAttribute('aria-expanded','true');
+    highlight(Math.max(0,[...list.children].findIndex(el=>el.getAttribute('aria-selected')==='true')));
+  }
+  button.onclick = () => isOpen() ? close() : open();
+  button.onkeydown = e => {
+    if (e.key==='Tab') return close();
+    if (['ArrowDown','ArrowUp','Home','End'].includes(e.key)) {
+      e.preventDefault();
+      if (!isOpen()) {open();return}
+      const last = list.childElementCount-1;
+      highlight({ArrowDown:active+1,ArrowUp:active-1,Home:0,End:last}[e.key]);
+    } else if (isOpen() && ['Escape','Enter',' '].includes(e.key)) {
+      e.preventDefault();
+      if (e.key==='Escape') close();
+      else list.children[active].click();
+    }
+  };
+  document.addEventListener('pointerdown',e=>{
+    if (!popup.contains(e.target) && !button.contains(e.target)) close();
+  });
+  document.addEventListener('scroll',e=>{if(isOpen() && e.target!==list) close()},true);
+  window.addEventListener('resize',close);
+  dialog?.addEventListener('close',close);
+  select.addEventListener('invalid',e=>{
+    e.preventDefault();
+    button.setAttribute('aria-invalid','true');
+    button.focus();
+  });
+  select.addEventListener('change',refresh);
+  select.addEventListener('refresh',refresh);
+  select.form?.addEventListener('reset',()=>queueMicrotask(refresh));
+  new MutationObserver(refresh).observe(select,{childList:true,attributes:true,attributeFilter:['disabled']});
+  refresh();
+}
+document.querySelectorAll('select').forEach(enhanceSelect);

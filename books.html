@@ -27,7 +27,7 @@
   <ul class="nav-links" id="navLinks">
     <li><a href="./#about">О клубе</a></li>
     <li><a aria-current="page" href="books.html">Книги</a></li>
-    <li><a href="history.html">Встречи</a></li>
+    <li><a href="bingo.html">Бинго</a></li>
     <li><a class="nav-join" href="#join" aria-haspopup="dialog">Вступить
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 21C9 18 2 13.5 2 8a5.4 5.4 0 0 1 10-2.8A5.4 5.4 0 0 1 22 8c0 5.5-7 10-10 13Z"/>
@@ -90,16 +90,20 @@
 
   </div>
   <dialog id="bookDialog" aria-labelledby="detailTitle">
+    <div class="dialog-scroll">
     <button class="detail-close" type="button" aria-label="Закрыть карточку">×</button>
     <div id="detailBody"></div>
+    </div>
   </dialog>
   <dialog id="seriesDialog" aria-labelledby="seriesTitle">
+    <div class="dialog-scroll">
     <button class="detail-close" type="button" aria-label="Закрыть серию">×</button>
     <div class="series-body">
       <div class="detail-kicker">✦ &nbsp; Книги серии &nbsp; ✦</div>
       <h2 id="seriesTitle"></h2>
       <p id="seriesAuthor"></p>
       <ol id="seriesList"></ol>
+    </div>
     </div>
   </dialog>
   <dialog id="coverViewer" aria-label="Обложка крупным планом">
@@ -211,8 +215,8 @@ function screenCredits(book) {
   const items=book.adaptations || (book.related_film ? [book.related_film] : []);
   if (!items.length) return '';
   const label=book.related_film ? 'Фильм по той же игре' : items.length>1 ? 'Экранизации' : 'Экранизация';
-  const movie='<path d="M3 10h22v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10 2 6l21-4 1 4zM7 5l4 3m3-4 4 3"/><path d="M14 21c-8-5-3-9 0-6 3-3 8 1 0 6Z" fill="currentColor"/>';
-  const tv='<rect x="2" y="7" width="24" height="16" rx="4"/><path d="m9 2 5 5 5-5M8 23v2m12-2v2"/><path d="M14 19c-8-5-3-9 0-6 3-3 8 1 0 6Z" fill="currentColor"/>';
+  const movie='<path fill="#bfcee5" d="M3 10h22v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10 2 6l21-4 1 4zM7 5l4 3m3-4 4 3"/><path d="M14 21c-8-5-3-9 0-6 3-3 8 1 0 6Z" fill="#fa92ad" stroke-width="1.1"/>';
+  const tv='<rect fill="#b7dbc6" x="2" y="7" width="24" height="16" rx="4"/><path d="m9 2 5 5 5-5M8 23v2m12-2v2"/><path d="M14 19c-8-5-3-9 0-6 3-3 8 1 0 6Z" fill="#fa92ad" stroke-width="1.1"/>';
   const tickets=items.map(item=>{
     const original=item.original_title===item.title?'':`<span class="film-original">${escapeHtml(item.original_title)}</span>`;
     return `<li class="cinema-ticket">
@@ -231,8 +235,8 @@ function screenCredits(book) {
   return `<section class="screen-credits"><h3>${label}</h3><ul>${tickets.join('')}</ul></section>`;
 }
 function bookFacts(b) {
-  const pagesIcon='<path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/>';
-  const audioIcon='<path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/>';
+  const pagesIcon='<path fill="#ffe1a3" d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/><path d="m5 9 4 1m6 0 4-1M5 13l4 1m6 0 4-1" stroke-width="1.1"/>';
+  const audioIcon='<path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" fill="#f99ab7" width="5" height="9" rx="2"/><rect x="16" y="12" fill="#f99ab7" width="5" height="9" rx="2"/>';
   const metric=(icon,label,value)=>`<span title="${escapeHtml(label)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" role="img" aria-label="${escapeHtml(label)}">${icon}</svg>${value}</span>`;
   const info=[];
   if(b.print_pages) info.push(metric(pagesIcon,'Объём',b.print_pages+' стр.'));
@@ -287,7 +291,7 @@ document.getElementById('booksGrid').addEventListener('click',event=>{
       <span class="club-score" title="Оценка клуба">${ratingStar()}<b>${rating==null?'—':Number(rating).toLocaleString('ru-RU',{maximumFractionDigits:2})}</b> / 10</span>
     </div>
     ${bookFacts(b)}
-    ${(b.description||'').split('\n\n').filter(Boolean).map(p=>'<p>'+escapeHtml(p)+'</p>').join('')}
+    ${(b.description||'').split('\n\n').filter(Boolean).map(p=>'<p>'+escapeHtml(p.trimEnd().replace(/([^.])\.$/,'$1'))+'</p>').join('')}
     ${screenCredits(b)}`;
   body.querySelector('.club-score').setAttribute('aria-label',rating==null?'Оценки клуба пока нет':'Оценка клуба '+rating+' из 10');
   const covers=body.querySelector('.detail-covers');
@@ -327,7 +331,7 @@ document.getElementById('booksGrid').addEventListener('click',event=>{
   }
   if(services.childElementCount) body.querySelector('.detail-head').append(services);
   bookDialog.showModal();
-  bookDialog.scrollTop=0;
+  bookDialog.querySelector('.dialog-scroll').scrollTop=0;
 });
 bookDialog.onclick=event=>{
   if(event.target===bookDialog || event.target.closest('.detail-close'))bookDialog.close();
@@ -357,7 +361,7 @@ document.querySelector('.catalog').addEventListener('click',event=>{
     return item;
   }));
   seriesDialog.showModal();
-  seriesDialog.scrollTop=0;
+  seriesDialog.querySelector('.dialog-scroll').scrollTop=0;
 });
 seriesList.onclick=viewCover;
 seriesDialog.onclick=event=>{
