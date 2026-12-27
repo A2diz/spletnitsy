@@ -1,3 +1,4 @@
+import pg from 'pg';
 import {getStore} from '@netlify/blobs';
 import storeApi from '../../lib/rating-store.cjs';
 import auth from '../../lib/rating-auth.cjs';
@@ -21,7 +22,7 @@ export default async function scores(request,context){
    // CONTEXT is a build variable. Only the canonical site may use production-scoped RATING_AUTH_* credentials.
    const production = process.env.SITE_NAME === 'bkspletnitsy'
      && new URL(request.url).origin === 'https://bkspletnitsy.netlify.app';
-   const authenticate=production ? auth.forRequest(context.ip) : null;
+   const authenticate=production ? auth.forRequest(context.ip,pg.Pool) : null;
    const [status,data]=await storeApi.handle({request,store,authenticate,book});
    return Response.json(data??{ok:false},{status,headers});
  }catch{return Response.json({ok:false},{status:503,headers})}
