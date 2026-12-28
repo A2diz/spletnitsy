@@ -25,6 +25,21 @@ document.addEventListener('click',e=>{
  if(!e.target.closest('.club-nav')&&navLinks.classList.contains('open'))hamburger.click();
 });
 
+// Только клик, начатый и завершённый на подложке текущего окна.
+function backdropDialog(event) {
+  const panel=event.target;
+  if (!(panel instanceof HTMLDialogElement) || !panel.open) return null;
+  const r=panel.getBoundingClientRect();
+  return event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom ? panel : null;
+}
+let pressedBackdrop=null;
+document.addEventListener('pointerdown',event=>{pressedBackdrop=backdropDialog(event)},true);
+document.addEventListener('click',event=>{
+  const panel=backdropDialog(event);
+  if(panel && panel===pressedBackdrop)panel.close();
+  pressedBackdrop=null;
+},true);
+
 // Одна форма для всех страниц клуба.
 (() => {
   const panel = document.createElement('dialog');
@@ -83,11 +98,6 @@ document.addEventListener('click',e=>{
   window.addEventListener('hashchange', fromHash);
   fromHash();
   close.onclick = () => panel.close();
-  panel.addEventListener('click', e => {
-    if (e.target !== panel) return;
-    const rect = panel.getBoundingClientRect();
-    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) panel.close();
-  });
   form.oninput = () => {
     status.textContent = '';
     form.elements.fav.setCustomValidity('');
@@ -247,3 +257,49 @@ function enhanceSelect(select, index) {
   refresh();
 }
 document.querySelectorAll('select').forEach(enhanceSelect);
+
+// A single floating hint, outside scrolling lists and inside the active dialog.
+(()=>{
+ const tip=document.createElement('div');
+ tip.className='club-tip';
+ tip.setAttribute('role','tooltip');
+ let anchor,timer;
+ function hide(){
+  clearTimeout(timer);
+  tip.remove();anchor=null
+ }
+ function show(el){
+  if(!el||anchor===el)return;
+  hide();anchor=el;
+  tip.replaceChildren();
+  if(el.matches('.vote-scale')){
+   for(const name of ['Книга','Экранизация']){
+    const key=document.createElement('span');
+    key.textContent=name;tip.append(key)
+   }
+  }else tip.textContent=el.dataset.tip;
+  (el.closest('dialog')||document.body).append(tip);
+  const box=el.getBoundingClientRect();
+  const x=box.left+(box.width-tip.offsetWidth)/2;
+  tip.style.left=Math.max(8,Math.min(x,document.documentElement.clientWidth-tip.offsetWidth-8))+'px';
+  const above=box.top-tip.offsetHeight-9;
+  tip.style.top=(above>6?above:box.bottom+9)+'px'
+ }
+ const target=e=>e.target.closest('[data-tip]');
+ document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')show(target(e))});
+ document.addEventListener('pointerout',e=>{
+  if(e.pointerType==='mouse'&&anchor&&!anchor.contains(e.relatedTarget))hide()
+ });
+ document.addEventListener('focusin',e=>{
+  if(e.target.matches(':focus-visible'))show(target(e)||e.target.querySelector('[data-tip]'))
+ });
+ document.addEventListener('focusout',hide);
+ document.addEventListener('pointerdown',e=>{
+  hide();
+  if(e.pointerType!=='mouse'&&target(e)){show(target(e));timer=setTimeout(hide,2300)}
+ });
+ document.addEventListener('scroll',hide,true);
+ document.addEventListener('close',hide,true);
+ window.addEventListener('resize',hide);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+})();

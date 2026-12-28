@@ -9,7 +9,7 @@ function contentError(error) {
   console.error(error);
   const message = document.createElement('p');
   message.setAttribute('role','alert');
-  message.textContent = 'Не удалось загрузить данные клуба. Обнови страницу.';
+  message.textContent = 'Не удалось загрузить данные клуба. Обнови страницу';
   document.querySelector('.club-nav').after(message);
 }
 
@@ -51,7 +51,9 @@ async function loadCatalog() {
   const time = document.querySelector('.upcoming time');
   if (time && next) {
     time.dateTime = next.date;
-    time.textContent = (next.number == null ? '' : '№ '+next.number+' · ')+formatDate(next.date)+' года';
+    const number = document.getElementById('nextMeetingNumber');
+    if(number) number.textContent = next.number == null ? '' : '№ '+next.number+' · ';
+    time.textContent = formatDate(next.date)+' года';
   }
   return {current, discussed, history:discussed.map(b => ({...b,date:dates.get(b.book_id)}))};
 }
@@ -81,7 +83,7 @@ function showEdition(book) {
     return p;
   }));
   for (const link of block.querySelectorAll('.book-services a')) {
-    const url = book.links?.[link.title];
+    const url = book.links?.[link.dataset.tip];
     if (url) link.href = url;
     else link.remove();
   }

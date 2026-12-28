@@ -53,3 +53,28 @@ test('Bingo: concurrent first write and stale updates cannot overwrite',async()=
  assert.equal((await call({}))[0],409);
  assert.equal((await call())[1].version,1);
 });
+test('Alphabet: one permanent title per letter for the entire club, ignore opening quotes and case',async()=>{
+ const {call,challenge}=fixture();
+ challenge.challenge_type='alphabet';
+ const tasks=[{task_id:'x',challenge_id:'c',rules:{letter:'Ё'}}];
+ assert.equal((await call({title:'Ель'},{tasks}))[0],400);
+ assert.equal((await call({title:'',rating:null},{tasks}))[0],400);
+ assert.equal((await call({title:'«ёжик в тумане»',rating:null},{tasks}))[0],200);
+ assert.equal((await call({title:'Ёлка',version:1},{tasks}))[0],409);
+ assert.equal((await call({done:false,version:1},{tasks}))[0],409);
+ const [status]=await call({title:'Ёлка',member_id:'b',version:1},{tasks,authenticate:async()=>({member:'b'})});
+ assert.equal(status,409);
+ const original=(await call(null,{tasks}))[1];
+ assert.equal(original.players.length,1);
+ assert.equal(original.players[0].books.x.title,'«ёжик в тумане»');
+});
+test('Alphabet: simultaneous claims by two members leave one winner and one conflict',async()=>{
+ const {call,challenge}=fixture();
+ challenge.challenge_type='alphabet';
+ const tasks=[{task_id:'x',challenge_id:'c',rules:{letter:'А'}}];
+ const results=await Promise.all(['a','b'].map(member_id=>call({member_id,title:'Анна '+member_id},{tasks,authenticate:async()=>({member:member_id})})));
+ assert.deepEqual(results.map(r=>r[0]).sort(),[200,409]);
+ const result=(await call(null,{tasks}))[1];
+ assert.equal(result.players.length,1);
+ assert.equal(result.players[0].name,results[0][0]===200?'A':'B');
+});

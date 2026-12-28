@@ -1,0 +1,31 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {randomUUID}=require('node:crypto');
+const {localStore}=require('../lib/local-scores.cjs');
+const {handle}=require('../lib/book-extras.cjs');
+test('Private verification, quotes and separate anonymous totals for each adaptation',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'extras-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const members=Array.from({length:10},(_,i)=>({member_id:randomUUID(),display_name:'Test'+i}));
+ const codes=members.map(()=>randomUUID().slice(0,4));
+ const books=['current','discussed'].map(status=>({book_id:randomUUID(),status,adaptations:[{title:'Title',type:'Film',year:1990},{title:'Title',type:'Film',year:2020}]}));
+ const auth=async(code,id)=>({member:members.find((m,i)=>m.member_id===id&&codes[i]===code)?.member_id});
+ const call=(i,body,index=1,authenticate=auth)=>handle({request:new Request('http://localhost/?book='+books[index].book_id,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({member_id:members[i].member_id,password:codes[i],...body})}:{}),store:localStore(dir,index+'.json',{quotes:[],votes:{}}),authenticate,books,members});
+ const [first,second]=(await call())[1].results.map(x=>x.filmId);
+ assert.equal((await call(0,{text:'test',password:'!!!!'}))[0],401);
+ assert.equal((await call(0,{text:' '}))[0],400);
+ assert.equal((await call(0,{text:'test'},1,async()=>({status:429})))[0],429);
+ assert.equal((await call(0,{filmId:'unknown',choice:'book'}))[0],400);
+ assert.equal((await call(0,{filmId:first,choice:'other'}))[0],400);
+ for(let i=0;i<10;i++)assert.equal((await call(i,{text:'Test quote '+i}))[0],200);
+ assert.equal((await call(0,{text:'Test quote 0'}))[0],409);
+ assert.equal((await call(0,{text:'Current'},0))[1].quotes.length,1);
+ const vote=(i,choice,filmId=first)=>call(i,{choice,filmId});
+ await Promise.all([vote(0,'book'),vote(1,'film'),vote(2,'book',second)]);
+ await vote(0,'film');await vote(0,'film');
+ const {quotes,results}=(await call())[1];
+ assert.equal(quotes.length,10);
+ assert.deepEqual(Object.keys(quotes[0]).sort(),['name','text']);
+ assert.deepEqual(results,[{filmId:first,book:0,film:2},{filmId:second,book:1,film:0}]);
+ assert.ok(!fs.readFileSync(path.join(dir,'1.json'),'utf8').includes('password'))
+});

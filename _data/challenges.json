@@ -11,5 +11,18 @@
       "public_results": true
     },
     "challenge_type": "bingo"
+  },
+  {
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "От А до Я",
+    "year": 2027,
+    "description": "Выбери свободную букву и добавь книгу на неё",
+    "status": "active",
+    "rules": {
+      "tasks_to_finish": 30,
+      "max_players": 10,
+      "public_results": true
+    },
+    "challenge_type": "alphabet"
   }
 ]

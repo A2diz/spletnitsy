@@ -44,14 +44,14 @@
   {
     "task_id": "5b074efc-ae32-4878-9070-2f398152cce7",
     "challenge_id": "fed55d3e-fa2e-4a94-867f-6fb78e13eb80",
-    "title": "История о дружбе",
+    "title": "Классика",
     "order": 7,
     "legacy_index": 6
   },
   {
     "task_id": "42a56eda-3d87-4bd0-a52c-0b6f1d37956b",
     "challenge_id": "fed55d3e-fa2e-4a94-867f-6fb78e13eb80",
-    "title": "Книга в путешествии",
+    "title": "Спектакль по прочитанной книге",
     "order": 8,
     "legacy_index": 7
   },
@@ -72,7 +72,7 @@
   {
     "task_id": "183e20c3-c3ff-4565-8740-40aedde77809",
     "challenge_id": "fed55d3e-fa2e-4a94-867f-6fb78e13eb80",
-    "title": "Книга из списка «На потом»",
+    "title": "Книга, вышедшая в год твоего рождения",
     "order": 11,
     "legacy_index": 10
   },
@@ -82,5 +82,275 @@
     "title": "Любимая книга заново",
     "order": 12,
     "legacy_index": 11
+  },
+  {
+    "task_id": "8fc7915e-8846-4527-b923-a8faf8ac207b",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «А»",
+    "order": 1,
+    "rules": {
+      "letter": "А"
+    }
+  },
+  {
+    "task_id": "800a525b-f82a-4e22-a9d3-3ad5d12bd67e",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Б»",
+    "order": 2,
+    "rules": {
+      "letter": "Б"
+    }
+  },
+  {
+    "task_id": "9c8ee6b0-bbb1-47ec-b0ce-e0b5498c662c",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «В»",
+    "order": 3,
+    "rules": {
+      "letter": "В"
+    }
+  },
+  {
+    "task_id": "5cd46281-0abd-442b-8aad-51366a1a5216",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Г»",
+    "order": 4,
+    "rules": {
+      "letter": "Г"
+    }
+  },
+  {
+    "task_id": "d17275ce-b8b4-4787-bf5a-fb5edd096cbd",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Д»",
+    "order": 5,
+    "rules": {
+      "letter": "Д"
+    }
+  },
+  {
+    "task_id": "8226c21e-3aa6-4f72-b21d-fe218801a386",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Е»",
+    "order": 6,
+    "rules": {
+      "letter": "Е"
+    }
+  },
+  {
+    "task_id": "c70edd9a-5b35-44ee-b33c-6c76d25e53df",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Ё»",
+    "order": 7,
+    "rules": {
+      "letter": "Ё"
+    }
+  },
+  {
+    "task_id": "42f9c2ab-b047-429d-98da-997f6955a2af",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Ж»",
+    "order": 8,
+    "rules": {
+      "letter": "Ж"
+    }
+  },
+  {
+    "task_id": "10e8f034-479e-4685-b53d-a0828dfefa34",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «З»",
+    "order": 9,
+    "rules": {
+      "letter": "З"
+    }
+  },
+  {
+    "task_id": "380ff812-0444-4f56-88a2-7b59a92dfbdf",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «И»",
+    "order": 10,
+    "rules": {
+      "letter": "И"
+    }
+  },
+  {
+    "task_id": "950222d4-6588-4329-96ba-1a3f8f671f28",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Й»",
+    "order": 11,
+    "rules": {
+      "letter": "Й"
+    }
+  },
+  {
+    "task_id": "cc0cb79f-29ef-45db-95c8-1308507f96d4",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «К»",
+    "order": 12,
+    "rules": {
+      "letter": "К"
+    }
+  },
+  {
+    "task_id": "c9c4f45c-f6cf-45e9-a3eb-8398e2df1681",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Л»",
+    "order": 13,
+    "rules": {
+      "letter": "Л"
+    }
+  },
+  {
+    "task_id": "01682304-d5ff-4c3b-a46c-debfa0536e95",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «М»",
+    "order": 14,
+    "rules": {
+      "letter": "М"
+    }
+  },
+  {
+    "task_id": "422977ef-2d4d-4025-acd6-7a66090291a9",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Н»",
+    "order": 15,
+    "rules": {
+      "letter": "Н"
+    }
+  },
+  {
+    "task_id": "df00afa6-c746-4680-9e1b-d2e232c2f7c5",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «О»",
+    "order": 16,
+    "rules": {
+      "letter": "О"
+    }
+  },
+  {
+    "task_id": "8a2aa7ea-5494-4a58-abe5-6ed8d05c435a",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «П»",
+    "order": 17,
+    "rules": {
+      "letter": "П"
+    }
+  },
+  {
+    "task_id": "19d11ac2-f822-4972-9c4d-7b48c78f3541",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Р»",
+    "order": 18,
+    "rules": {
+      "letter": "Р"
+    }
+  },
+  {
+    "task_id": "e5ec3970-b2c5-4e4b-adc8-e065f3840953",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «С»",
+    "order": 19,
+    "rules": {
+      "letter": "С"
+    }
+  },
+  {
+    "task_id": "60d957b8-52b6-43ee-abe3-2473bc3cc2e9",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Т»",
+    "order": 20,
+    "rules": {
+      "letter": "Т"
+    }
+  },
+  {
+    "task_id": "ae148c09-b4d1-4892-b258-35f6e9233066",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «У»",
+    "order": 21,
+    "rules": {
+      "letter": "У"
+    }
+  },
+  {
+    "task_id": "59b1e737-cc84-468a-87dc-552ee8cad6a9",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Ф»",
+    "order": 22,
+    "rules": {
+      "letter": "Ф"
+    }
+  },
+  {
+    "task_id": "a4aad4e3-acd9-4a8a-9ff5-092a2bac320f",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Х»",
+    "order": 23,
+    "rules": {
+      "letter": "Х"
+    }
+  },
+  {
+    "task_id": "f79cf095-a908-48b8-bd82-173a56037a61",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Ц»",
+    "order": 24,
+    "rules": {
+      "letter": "Ц"
+    }
+  },
+  {
+    "task_id": "2b2aea92-a542-4445-b768-789f7a4d81f8",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Ч»",
+    "order": 25,
+    "rules": {
+      "letter": "Ч"
+    }
+  },
+  {
+    "task_id": "25ff3571-e62d-446d-9dae-38343515c9b7",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Ш»",
+    "order": 26,
+    "rules": {
+      "letter": "Ш"
+    }
+  },
+  {
+    "task_id": "fff3934a-9ac0-4030-a086-9096f4e3f45e",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Щ»",
+    "order": 27,
+    "rules": {
+      "letter": "Щ"
+    }
+  },
+  {
+    "task_id": "87a99f92-f49f-4393-8043-a02fcbe96190",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Э»",
+    "order": 28,
+    "rules": {
+      "letter": "Э"
+    }
+  },
+  {
+    "task_id": "ec36cd68-f8b2-4524-974b-39ac64db955a",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Ю»",
+    "order": 29,
+    "rules": {
+      "letter": "Ю"
+    }
+  },
+  {
+    "task_id": "7e43adf7-3248-477f-bee4-b8c92e257b7c",
+    "challenge_id": "61abeb2c-9f1b-4aef-8f14-1bf18dfd88ea",
+    "title": "Буква «Я»",
+    "order": 30,
+    "rules": {
+      "letter": "Я"
+    }
   }
 ]

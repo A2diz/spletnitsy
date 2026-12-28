@@ -88,6 +88,7 @@ for(const r of recommendations){
   assert(Object.keys(r).every(k=>['recommendation_id','title','author','cover','comment'].includes(k)));
 }
 assert.equal(challenges.filter(c=>c.challenge_type==='bingo' && c.status==='active').length<=1,true);
+unique(challenges.filter(c=>c.challenge_type==='alphabet').map(c=>c.year),'one alphabet per year');
 for(const t of tasks){ref('challenge',t.challenge_id);text(t.title);assert(Number.isInteger(t.order))}
 for(const c of challenges){
   text(c.challenge_type);
@@ -97,12 +98,16 @@ for(const c of challenges){
   const rows=tasks.filter(t=>t.challenge_id===c.challenge_id);
   unique(rows.map(t=>t.order),'task order');
   unique(rows.map(t=>t.legacy_index).filter(i=>i!=null),'old task index');
-  if(c.challenge_type!=='bingo')continue;
+  if(c.challenge_type==='alphabet'){
+    unique(rows.map(t=>t.rules.letter),'duplicate letter');
+    for(const t of rows)assert.match(t.rules.letter,/^[А-ЯЁ]$/);
+  }else if(c.challenge_type!=='bingo')continue;
   assert.equal(rows.length,c.rules.tasks_to_finish);
   const file=path.join(root,'..','bingo-'+c.challenge_id+'.json');
   if(!fs.existsSync(file)){console.warn('No local results file',file);continue}
   const state=require(file);
   assert.equal(state.challenge_id,c.challenge_id);
+  if(c.challenge_type==='alphabet')unique(state.players.flatMap(p=>p.marks),'one book per letter across the club');
   unique(state.players.map(p=>p.member_id).filter(Boolean),'bingo members');
   for(const p of state.players){
     if(p.member_id)ref('member',p.member_id);

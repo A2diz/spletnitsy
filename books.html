@@ -27,7 +27,8 @@
   <ul class="nav-links" id="navLinks">
     <li><a href="./#about">О клубе</a></li>
     <li><a aria-current="page" href="books.html">Книги</a></li>
-    <li><a href="bingo.html">Бинго</a></li>
+    <li><a href="challenges.html">Челленджи</a></li>
+    <li><a href="stats.html">Клуб в цифрах</a></li>
     <li><a class="nav-join" href="#join" aria-haspopup="dialog">Вступить
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 21C9 18 2 13.5 2 8a5.4 5.4 0 0 1 10-2.8A5.4 5.4 0 0 1 22 8c0 5.5-7 10-10 13Z"/>
@@ -36,24 +37,18 @@
 </nav>
 <section class="books-section catalog" id="books">
   <h1 class="page-title">Наши <span>книги</span></h1>
+  <div class="section-tag">Сейчас читаем</div>
   <div class="book-feature">
     <div class="book-heading">
-      <div class="section-tag">Сейчас читаем</div>
       <h2 class="section-title"><span id="currentBookTitle"></span><small id="currentYear"></small></h2>
       <div id="currentOriginal" class="original-name"></div>
       <p><span id="currentBookAuthor"></span><span id="currentCountry"></span></p>
       <div id="currentDiscussion"></div>
 
-      <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-        <defs>
-          <filter id="pink-logo" color-interpolation-filters="sRGB">
-            <feColorMatrix values=".35 0 0 0 .65  1.2 0 0 0 -.20  .86 0 0 0 .14  0 0 0 1 0"/>
-          </filter>
-        </defs>
-      </svg>
+
       <div class="book-services" role="group" aria-label="Страницы книги на других сайтах">
-        <a target="_blank" rel="noopener noreferrer" title="LiveLib"><img width="36" height="36" src="images/services/livelib.png" alt="LiveLib"></a>
-        <a target="_blank" rel="noopener noreferrer" title="Bookpine"><img width="36" height="36" src="images/services/bookpine.png" alt="Bookpine"></a>
+        <a target="_blank" rel="noopener noreferrer" data-tip="LiveLib"><svg viewBox="0 0 32 32" role="img" aria-label="LiveLib"><circle cx="16" cy="16" r="14" fill="#bddff7"/><path d="M8 9q0-2 2-1l6 4 6-4q2-1 2 1v10l-8 5-8-5z" fill="#fffaf2"/></svg></a>
+        <a target="_blank" rel="noopener noreferrer" data-tip="Bookpine"><svg viewBox="0 0 32 32" role="img" aria-label="Bookpine"><rect x="2" y="2" width="28" height="28" rx="8" fill="#bce6d6"/><g fill="#fffaf2"><rect x="8" y="8" width="3.5" height="16" rx="1.75"/><rect x="13" y="8" width="3.5" height="16" rx="1.75" transform="rotate(-9 15 16)"/><rect x="20" y="14" width="3.5" height="10" rx="1.75" transform="rotate(-30 22 19)"/></g></svg></a>
       </div>
     </div>
     <div class="book-visuals">
@@ -83,10 +78,10 @@
       </section>
       <div class="editions" role="group" aria-label="Обложки разных изданий">
         <div class="cover-fan"></div>
-        <p>Нажми на обложку, чтобы рассмотреть её поближе.</p>
+
       </div>
     </div>
-    <div class="book-copy"><div id="currentFacts"></div><div class="book-blurb"></div><div id="currentScreen"></div></div>
+    <div class="book-copy"><div id="currentFacts"></div><div class="book-blurb"></div><div id="currentSongs"></div><div id="currentQuotes"></div><div id="currentScreen"></div></div>
 
   </div>
   <dialog id="bookDialog" aria-labelledby="detailTitle">
@@ -113,15 +108,25 @@
   <div class="books-content-wrap">
   <h2 class="section-title" style="font-size:2rem">Прочитали · <span id="bookCount"></span></h2>
   <div class="books-filters" id="booksFilters">
+   <div role="group" aria-label="Подборки">
     <button class="filter-btn" data-filter="high">Наш топ</button>
     <button class="filter-btn" data-filter="low">Не зашло</button>
+    <button class="filter-btn" data-filter="extra">Между встречами</button>
+   </div>
+   <div role="group" aria-label="Годы и весь каталог">
     <button class="filter-btn" data-filter="2026">2026</button>
     <button class="filter-btn" data-filter="2025">2025</button>
     <button class="filter-btn" data-filter="2024">2024</button>
     <button class="filter-btn" data-filter="2023">2023</button>
     <button class="filter-btn active" data-filter="all">Все</button>
+   </div>
   </div>
 
+  <section class="side-shelf" hidden aria-labelledby="sideTitle">
+    <h2 id="sideTitle" class="section-title">Между встречами</h2>
+    <p>Здесь собираем книги, которые читаем небольшими компаниями</p>
+    <div class="side-row"></div>
+  </section>
   <div class="books-grid" id="booksGrid"></div>
   </div>
 </section>
@@ -163,6 +168,11 @@ function getFilteredBooks() {
 
 function renderBooks(filter) {
   if(filter!==undefined)currentFilter=filter;
+  const extra=currentFilter==='extra';
+  document.querySelector('.side-shelf').hidden=!extra;
+  document.getElementById('booksGrid').hidden=extra;
+  document.querySelectorAll('[data-filter]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.filter===currentFilter)));
+  if(extra)return;
   const filtered=getFilteredBooks();
   const grid = document.getElementById('booksGrid');
   const fingerprint=JSON.stringify(filtered.map(b=>[b,getBookRating(b)]));
@@ -207,6 +217,100 @@ document.querySelectorAll('.filter-btn').forEach(btn => {
 
 const bookDialog = document.getElementById('bookDialog');
 const serviceTemplate = document.querySelector('.book-services').cloneNode(true);
+const outsideBooks=[
+ {author:'Фредрик Бакман',country:'Швеция',period:'Декабрь 2026 — январь 2027',series:'Медвежий угол',genre:'Социальная проза · Спортивная драма',volumes:[
+  ['Медвежий угол','Björnstad','bear.webp','В Бьорнстаде, маленьком городе на севере Швеции, все надежды возлагают на юниорскую хоккейную команду. Победа может вернуть городу работу и будущее. Но после одной вечеринки жителям придётся решить, чем они готовы пожертвовать ради этой мечты'],
+  ['Мы против вас','Vi mot er','us.jpg','Хоккейный клуб Бьорнстада на грани закрытия, а лучших игроков переманивает команда соседнего Хеда. Пока взрослые делят деньги и влияние, подростки по обе стороны ледовой площадки пытаются сохранить дружбу'],
+  ['После бури','Vinnarna','70403284.jpg','Сильная буря отрезает два соседних города от мира. В Бьорнстад возвращаются те, кто однажды уехал навсегда. Их пути пересекутся с дорогой мальчика, которого весь город привык не замечать']
+ ]},
+ {author:'Альбер Камю',country:'Франция',period:'Март 2026',genre:'Философская проза · Классика',volumes:[
+  ['Посторонний','L’Étranger · 1942','9739559.jpg','Мерсо живёт в Алжире, ходит на работу, встречается с Мари и любит купаться в море. О смерти матери он рассказывает так же буднично, как о жаре или поездке в автобусе. После выстрела на пляже эта сдержанность обернётся против него','На суде свидетели вспоминают, пил ли Мерсо кофе у гроба матери и почему не плакал. Что именно ему не могут простить — преступление или отказ изображать чувства, которых от него ждут?']
+ ]},
+ {author:'Ребекка Яррос',country:'США',series:'Эмпирей',genre:'Фэнтези · Драконы · Военная академия',volumes:[
+  ['Четвёртое крыло','Fourth Wing','69747151.jpg','Вайолет Сорренгейл готовилась стать писцом. Теперь ей предстоит пройти по узкому парапету над пропастью, чтобы попасть в квадрант всадников. Даже если она переживёт отбор, последнее слово всё равно останется за драконом'],
+  ['Железное пламя','Iron Flame','70595056.jpg','На втором курсе в Басгиате у Вайолет появляется противник, который знает её слабые места. Чтобы понять, что скрывает командование, ей придётся вернуться к тому, что она умеет лучше всего, — искать ответы в старых записях'],
+  ['Ониксовый шторм','Onyx Storm','72136138.jpg','Вайолет отправляется за пределы привычных границ в поисках союзников. Впереди незнакомые земли, переговоры и вопрос, от которого зависит судьба её близких. Кому можно открыть правду?'],
+  ['День молотьбы','Threshing Day','threshing-day.jpg','Для каждого кадета день встречи с драконами проходит по-своему. Как выбирает всадника дракон и что остаётся за пределами рассказа Вайолет? В этом дополнении к «Эмпирею» слово получают Имоджен, Слоун, Гаррик и другие знакомые по циклу герои']
+ ]},
+ {author:'Пенн Коул',country:'США',series:'Вечное пламя',genre:'Романтическое фэнтези · Магия · Тайны семьи',volumes:[
+  ['Искра вечного пламени','Spark of the Everflame','73007382.jpg','Целительница Дием привыкла спасать людей в мире, где власть принадлежит бессмертным Потомкам богов. Исчезновение матери открывает ей дорогу во дворец. Именно там, среди тех, кого её учили бояться, она надеется найти первые улики'],
+  ['Сияние вечного пламени','Glow of the Everflame','73816573.jpg','Дием оказывается в центре борьбы за власть. Старые друзья ждут от неё верности, новые союзники требуют доказательств, а человек, которому она всё больше доверяет, принадлежит к враждебному лагерю'],
+  ['Жар вечного пламени','Heat of the Everflame','heat.avif','Дорога ведёт Дием через чужие королевства. По мере того как открываются тайны её семьи, становится всё труднее отделить тех, кто хочет ей помочь, от тех, кому нужна её сила'],
+  ['Burn of the Everflame','The Kindred’s Curse Saga · 4','burn.webp','В финале цикла Дием предстоит решить, каким станет мир смертных и Потомков. Союзы, которые она заключила в пути, проходят последнюю проверку, а цена победы становится личной']
+ ]}
+];
+const outsideLinks={
+ 'Медвежий угол':[null,'medvezhiy-ugol-289961'],
+ 'Мы против вас':[null,'my-protiv-vas-784255-8232624'],
+ 'После бури':['1009819576-posle-buri-fredrik-bakman','posle-buri-32298-6010398'],
+ 'Посторонний':['1008893356-postoronnij-alber-kamyu','postoronnii-31521319'],
+ 'Четвёртое крыло':['1008760405-chetvjortoe-krylo-rebekka-yarros','cetvertoe-krylo-25244437'],
+ 'Железное пламя':['1009914142-zheleznoe-plamya-rebekka-yarros','zeleznoe-plamia-25220255'],
+ 'Ониксовый шторм':['1012365968-oniksovyj-shtorm-rebekka-yarros','oniksovyi-storm-25158369'],
+ 'День молотьбы':['1018256221-threshing-day-rebekka-yarros','threshing-day-28981158'],
+ 'Искра вечного пламени':['1013745325-iskra-vechnogo-plameni-penn-kojl','iskra-vecnogo-plameni-29089466'],
+ 'Сияние вечного пламени':['1016947228-siyanie-vechnogo-plameni-penn-koul','siianie-vecnogo-plameni-29985416'],
+ 'Жар вечного пламени':['1018419889-zhar-vechnogo-plameni-penn-koul','zar-vecnogo-plameni-31706779'],
+ 'Burn of the Everflame':['1018154425-burn-of-the-everflame-penn-koul','burn-of-the-everflame-129910-5201499']
+};
+function outsideElement(tag,cls,text=''){
+ const el=document.createElement(tag);el.className=cls;el.textContent=text;return el
+}
+function outsideCover(volume){
+ const img=new Image();
+ img.src='images/covers/extra/'+volume[2];img.alt='Обложка «'+volume[0]+'»';
+ return img
+}
+function outsideDetails(book){
+ const body=document.getElementById('detailBody');
+ const top=outsideElement('div','detail-top'),covers=outsideElement('div','detail-covers');
+ const zoom=outsideElement('button','');zoom.type='button';zoom.onclick=viewCover;
+ covers.append(zoom);
+ const head=outsideElement('div','detail-head'),title=outsideElement('h2',''),original=outsideElement('div','original-name');
+ title.id='detailTitle';
+ const kicker=outsideElement('div','detail-kicker');
+ head.append(kicker,title,original,outsideElement('div','detail-author',book.author+' · '+book.country));
+ const services=serviceTemplate.cloneNode(true);
+ head.append(services);
+ top.append(covers,head);
+ const facts=outsideElement('div','club-result outside-facts',book.genre);
+ const description=outsideElement('div','outside-description');description.setAttribute('aria-live','polite');
+ const selector=outsideElement('div','volume-picks');
+ function choose(index){
+  const volume=book.volumes[index];
+  const [live,pine]=outsideLinks[volume[0]];
+  const liveLink=services.querySelector('[data-tip="LiveLib"]');
+  liveLink.hidden=!live;
+  if(live)liveLink.href='https://www.livelib.ru/book/'+live;
+  else liveLink.removeAttribute('href');
+  services.querySelector('[data-tip="Bookpine"]').href='https://www.bookpine.com/ru/books/'+pine;
+  kicker.textContent=book.series?book.series+' · '+(volume[0]==='День молотьбы'?'Дополнение':'Книга '+(index+1)):'Между встречами';
+  title.textContent=volume[0];original.textContent=volume[1];
+  zoom.replaceChildren(outsideCover(volume));zoom.setAttribute('aria-label','Увеличить обложку «'+volume[0]+'»');
+  description.replaceChildren(...volume.slice(3).map(p=>outsideElement('p','',p)));
+  Array.from(selector.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+ }
+ body.replaceChildren(top,facts,description);
+ if(book.series){
+  body.append(outsideElement('h3','volumes-heading','Книги серии'),selector);
+  book.volumes.forEach((v,i)=>{
+   const pick=outsideElement('button','');pick.type='button';pick.onclick=()=>choose(i);
+   const img=outsideCover(v);img.alt='';
+   pick.append(img,outsideElement('span','',v[0]));selector.append(pick)
+  })
+ }
+ choose(0);bookDialog.showModal();bookDialog.querySelector('.dialog-scroll').scrollTop=0
+}
+for(const book of outsideBooks){
+ const card=outsideElement('button','outside-card');card.type='button';card.setAttribute('aria-haspopup','dialog');
+ const art=outsideElement('span','outside-art');
+ const image=outsideCover(book.volumes[0]);image.loading='lazy';image.alt='';art.append(image);
+ card.append(art,outsideElement('span','outside-tag',book.series===book.volumes[0][0]?'Трилогия':book.series?'Серия «'+book.series+'»':'Книга'),
+  outsideElement('strong','',book.volumes[0][0]),outsideElement('span','',book.author));
+ card.onclick=()=>outsideDetails(book);
+ document.querySelector('.side-row').append(card)
+}
+
 const seriesDialog=document.getElementById('seriesDialog');
 const seriesList=document.getElementById('seriesList');
 const seriesByBook=new Map();
@@ -232,7 +336,7 @@ function screenCredits(book) {
       </div>
     </li>`;
   });
-  return `<section class="screen-credits"><h3>${label}</h3><ul>${tickets.join('')}</ul></section>`;
+  return `<section class="screen-credits quotes"><details><summary>${label} · ${items.length}</summary><ul>${tickets.join('')}</ul></details></section>`;
 }
 function bookFacts(b) {
   const pagesIcon='<path fill="#ffe1a3" d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/><path d="m5 9 4 1m6 0 4-1M5 13l4 1m6 0 4-1" stroke-width="1.1"/>';
@@ -263,6 +367,8 @@ function originalName(b) {
 }
 function bookYear(b) {return b.publication_year ? ' ('+b.publication_year+')' : ''}
 window.showBookFacts=b=>{
+  mountSongs(document.getElementById('currentSongs'),b);
+  bookExtras.quotes(document.getElementById('currentQuotes'),b);
   document.getElementById('currentYear').textContent=bookYear(b);
   document.getElementById('currentOriginal').textContent=originalName(b);
   document.getElementById('currentScreen').innerHTML=screenCredits(b);
@@ -292,7 +398,7 @@ document.getElementById('booksGrid').addEventListener('click',event=>{
     </div>
     ${bookFacts(b)}
     ${(b.description||'').split('\n\n').filter(Boolean).map(p=>'<p>'+escapeHtml(p.trimEnd().replace(/([^.])\.$/,'$1'))+'</p>').join('')}
-    ${screenCredits(b)}`;
+    <div class="detail-songs"></div><div class="detail-quotes"></div>${screenCredits(b)}`;
   body.querySelector('.club-score').setAttribute('aria-label',rating==null?'Оценки клуба пока нет':'Оценка клуба '+rating+' из 10');
   const covers=body.querySelector('.detail-covers');
   if (!b.covers?.length) covers.remove();
@@ -324,17 +430,19 @@ document.getElementById('booksGrid').addEventListener('click',event=>{
   covers.onclick=viewCover;
   const services=serviceTemplate.cloneNode(true);
   for (const link of services.querySelectorAll('a')) {
-    const url=b.links?.[link.title];
+    const url=b.links?.[link.dataset.tip];
     if(!url?.startsWith('https://')) {link.remove();continue}
     link.href=url;
-    if(link.pathname.endsWith('/search')) link.title='Искать в '+link.title;
+    if(link.pathname.endsWith('/search')) link.dataset.tip='Искать в '+link.dataset.tip;
   }
   if(services.childElementCount) body.querySelector('.detail-head').append(services);
+  mountSongs(body.querySelector('.detail-songs'),b);
+  bookExtras.quotes(body.querySelector('.detail-quotes'),b);
   bookDialog.showModal();
   bookDialog.querySelector('.dialog-scroll').scrollTop=0;
 });
 bookDialog.onclick=event=>{
-  if(event.target===bookDialog || event.target.closest('.detail-close'))bookDialog.close();
+  if(event.target.closest('.detail-close'))bookDialog.close();
 };
 
 document.querySelector('.catalog').addEventListener('click',event=>{
@@ -365,7 +473,7 @@ document.querySelector('.catalog').addEventListener('click',event=>{
 });
 seriesList.onclick=viewCover;
 seriesDialog.onclick=event=>{
-  if(event.target===seriesDialog || event.target.closest('.detail-close'))seriesDialog.close();
+  if(event.target.closest('.detail-close'))seriesDialog.close();
 };
 
 const coverViewer = document.getElementById('coverViewer');
@@ -379,10 +487,31 @@ function viewCover(event) {
   coverViewer.showModal();
 };
 coverViewer.onclick = event => {
-  if (event.target === coverViewer || event.target.closest('button')) coverViewer.close();
+  if (event.target.closest('button')) coverViewer.close();
 };
 
 </script>
+<dialog id="songDialog" aria-labelledby="songHeading">
+ <div class="dialog-scroll">
+  <button class="detail-close" type="button" aria-label="Закрыть форму песни">×</button>
+  <h2 id="songHeading">Добавить песню</h2>
+  <div id="songBook"></div>
+  <form id="songForm" autocomplete="off">
+   <label>Название песни<input name="title" maxlength="160" required></label>
+   <label>Исполнитель<input name="artist" maxlength="120" required></label>
+   <label>Ссылка на трек<input type="url" name="url" maxlength="2048" placeholder="https://" required aria-describedby="songHelp"></label>
+   <small id="songHelp" aria-label="Яндекс Музыка, VK Музыка или Spotify"></small>
+   <div class="rating-fields">
+    <label>Имя<select name="member_id" required><option value="" disabled selected>Выбери имя</option></select></label>
+    <label>Пароль<input name="password" type="password" required minlength="4" maxlength="4" placeholder="4 символа" autocomplete="off"></label>
+   </div>
+   <div role="alert" id="songError"></div>
+   <button type="submit">Сохранить песню</button>
+  </form>
+ </div>
+</dialog>
+<script src="songs.js"></script>
+<script src="extras.js"></script>
 <script src="club.js"></script>
 </body>
 </html>
