@@ -7,10 +7,9 @@ const bookExtras=(()=>{
   ['lost','Потеряли всю магию'],['skip','Лучше бы не снимали']
  ];
  const dialog=make('dialog');
- dialog.id='extraDialog';dialog.setAttribute('aria-labelledby','extraTitle');
+ dialog.id='extraDialog';dialog.className='club-form-dialog';dialog.setAttribute('aria-labelledby','extraTitle');
  dialog.innerHTML=`<div class="dialog-scroll">
-  <button type="button" class="dialog-close detail-close" aria-label="Закрыть окно">×</button>
-  <h2 id="extraTitle"></h2><div id="extraBook"></div>
+  <div class="join-head"><h2 id="extraTitle"></h2><button type="button" class="dialog-close detail-close" aria-label="Закрыть окно">×</button></div><div id="extraBook"></div>
   <form autocomplete="off">
    <label hidden>Книга<select required disabled id="castBook"></select></label>
    <label>Цитата<textarea name="text" maxlength="1000" required placeholder="Вставь любимый отрывок"></textarea></label>
@@ -21,17 +20,14 @@ const bookExtras=(()=>{
    <fieldset class="casting-fields" disabled hidden>
     <label>Имя героя<input required name="hero" maxlength="100"></label>
     <label>Имя актёра или актрисы<input name="actor" placeholder="По желанию" maxlength="100"></label>
-    <label>Фото актёра<input required name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+    <label>Фото с устройства<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+    <label>Или прямая ссылка на фото<input type="url" id="photoLink" placeholder="https://…" maxlength="2048"></label>
     <div class="portrait-editor" hidden>
      <canvas width="480" height="480" tabindex="0" aria-label="Передвигай фото мышью, пальцем или стрелками"></canvas>
      <small>Передвигай фото внутри круга</small>
      <label>Масштаб<input type="range" min="1" max="4" step="0.01" value="1"></label>
     </div>
    </fieldset>
-   <div class="rating-fields">
-    <label>Имя<select name="member_id" required><option disabled selected value="">Выбери имя</option></select></label>
-    <label>Пароль<input required name="password" type="password" maxlength="4" minlength="4" placeholder="4 символа" autocomplete="off"></label>
-   </div>
    <small></small><div role="alert"></div><button type="submit"></button>
   </form></div>`;
  document.body.append(dialog);
@@ -69,20 +65,29 @@ const bookExtras=(()=>{
   const delta={ArrowLeft:[-.03,0],ArrowRight:[.03,0],ArrowUp:[0,-.03],ArrowDown:[0,.03]}[e.key];
   if(delta){e.preventDefault();drawPortrait(...delta)}
  };
- fields.photo.onchange=async()=>{
+ let loadId=0;
+ async function loadPhoto(file,link){
+  const id=++loadId;
   portrait=null;editor.hidden=true;error.textContent='';
-  const file=fields.photo.files[0];
-  if(!file)return;
-  const img=new Image(),url=URL.createObjectURL(file);
+  if(!file&&!link)return;
+  if(link&&!/^https:\/\//i.test(link)){error.textContent='Нужна прямая HTTPS-ссылка на фото';return}
+  const img=new Image(),url=file?URL.createObjectURL(file):link;
   try{
+   if(link){img.crossOrigin='anonymous';img.referrerPolicy='no-referrer'}
    img.src=url;await img.decode();
-   if(fields.photo.files[0]!==file||!dialog.open)return;
+   if(id!==loadId||!dialog.open)return;
    portrait={img,x:img.naturalWidth/2,y:img.naturalHeight/2};
    zoom.value=1;editor.hidden=false;drawPortrait()
-  }catch{if(fields.photo.files[0]===file)error.textContent='Не удалось открыть фото'}
-  finally{URL.revokeObjectURL(url)}
+  }catch{if(id===loadId)error.textContent=link?'Сайт не разрешает загрузку или ссылка ведёт не на фото. Выбери файл с устройства':'Не удалось открыть фото'}
+  finally{if(file)URL.revokeObjectURL(url)}
+ }
+ fields.photo.onchange=()=>{fields.photoLink.value='';return loadPhoto(fields.photo.files[0])};
+ fields.photoLink.oninput=()=>{
+  fields.photo.value='';portrait=null;editor.hidden=true;
+  const id=++loadId;
+  setTimeout(()=>{if(id===loadId&&dialog.open)loadPhoto(null,fields.photoLink.value.trim())},400)
  };
- dialog.onclose=()=>{form.reset();error.textContent='';portrait=null;editor.hidden=true};
+ dialog.onclose=()=>{loadId++;form.reset();error.textContent='';portrait=null;editor.hidden=true};
  function compress(){
   if(!portrait)throw Error('Дождись предпросмотра или выбери другое фото');
   const canvas=make('canvas'),ctx=canvas.getContext('2d');
@@ -124,12 +129,6 @@ const bookExtras=(()=>{
   submit.textContent=casting?'Добавить в кастинг':film?'Проголосовать':question?'Отправить анонимно':mark?'Отметить прочитанной':'Сохранить цитату';
   form.querySelector(':scope > small').textContent=casting?'Фото и имя героя увидят все посетители сайта':film?'Повторное голосование заменит твой выбор':question?'Вопрос появится в списке для обсуждения без твоего имени':mark?'Под обложкой появится значок с твоим именем':'Цитата появится в карточке книги вместе с твоим именем';
   dialog.showModal();dialog.querySelector(':focus')?.blur();dialog.querySelector('.dialog-scroll').scrollTop=0;
-  if(fields.member_id.options.length===1){
-   try{
-    const members=await readContent('members');
-    if(fields.member_id.options.length===1)for(const m of members)if(m.is_active!==false)fields.member_id.add(new Option(m.display_name,m.member_id))
-   }catch{error.textContent='Не удалось загрузить список участниц'}
-  }
  }
  async function request(book,body){
   const res=await clubFetch(api+'?book='+encodeURIComponent(book.book_id),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
@@ -144,9 +143,10 @@ const bookExtras=(()=>{
   const destination=target.book.options?{book_id:fields.castBook.value}:target.book;
   if(!fields.voteFilm.disabled)body.filmId=fields.voteFilm.value;
   else if(target.filmId)body.filmId=target.filmId;
+
   if(target.mode==='question'){body.question=body.text;delete body.text}
   if(target.mode==='read')body.read=e.submitter!==undo;
-  fields.password.value='';submit.disabled=true;error.textContent='';
+  submit.disabled=true;error.textContent='';
   try{
    if(target.mode==='casting')body.photo=compress();
    const data=await request(destination,body);
@@ -166,11 +166,10 @@ const bookExtras=(()=>{
    list.replaceChildren();
    const preview=!!container.closest('dialog');
    for(const q of preview?data.quotes.slice(0,3):data.quotes){
-    const block=make('blockquote',q.text);
-    block.append(make('cite',q.name));list.append(block)
+    list.append(quoteCard(q))
    }
    collectionLink(list,'quotes',data.quotes.length);
-   if(saved)details.open=true
+   if(saved){details.open=true;confirmAction(add)}
   }
   add.onclick=()=>open(book,render);
   try{
@@ -225,7 +224,7 @@ const bookExtras=(()=>{
    revision++;
    if(vote){
     vote.disabled=!data.results.length;
-    if(saved)container.querySelector('details').open=true
+    if(saved){container.querySelector('details').open=true;confirmAction(vote)}
    }
    for(const {id,button,name,ticket} of controls){
     const result=data.verdictResults?.find(r=>r.filmId===id);
@@ -290,7 +289,7 @@ const bookExtras=(()=>{
   icon.dataset.tip=name;
   const colors={
    'Наташа':'#ffb6d2','Даша':'#c5e8df','Лена':'#ffe19b','Маша':'#d9cefa',
-   'Лиза':'#c6e4ff','Юля':'#ffcead','Алиса':'#cde9b8','Маруся':'#f6d2f3',
+   'Лиза':'#c6e4ff','Юля':'#ffcead','Алиса':'var(--alice)','Маруся':'#f6d2f3',
    'Ксюша':'#bce9f2','Ксения':'#f7d8b5'
   };
   icon.style.backgroundColor=colors[name]||'var(--wash)';
@@ -299,7 +298,7 @@ const bookExtras=(()=>{
    '</svg>';
   return icon
  }
- function castCards(entries){
+ function castCards(entries,book){
   const grid=make('div');grid.className='cast-cards';
   for(const item of entries){
    const card=make('figure'),img=new Image(),caption=make('figcaption');
@@ -307,8 +306,49 @@ const bookExtras=(()=>{
    img.src=api+'?photo='+encodeURIComponent(item.photo);
    caption.append(make('strong',item.hero));
    if(item.actor)caption.append(make('span',item.actor));
-   caption.append(make('small','Выбор · '+item.name));
-   card.append(img,caption);grid.append(card)
+   const picture=make('div');picture.className='cast-picture';
+   picture.append(img);
+   if(item.name){
+    const author=readerIcon(item.name);
+    author.classList.add('cast-author');
+    author.textContent=item.name.slice(0,1).toUpperCase();
+    author.dataset.tip='Предложила '+item.name;
+    author.setAttribute('aria-label',author.dataset.tip);
+    picture.append(author)
+   }
+   const votes=make('div'),note=make('small');
+   note.setAttribute('role','status');
+   votes.className='cast-votes';votes.dataset.cast=item.id;votes.dataset.book=book.book_id;
+   for(const reaction of ['up','down']){
+    const button=make('button'),label=reaction==='up'?'Идеальное попадание':'Вижу иначе';
+    button.type='button';button.dataset.tip=label;button.dataset.reaction=reaction;
+    button.setAttribute('aria-label',label+' · '+item.hero);
+    button.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 10h4v11H3zM7 11c4-3 5-6 5-9 4 0 4 3 3 7h5q2 0 1.5 3l-2 7q-.5 2-3 2H7"/></svg>';
+    button.append(make('span',item[reaction]||'0'));
+    button.onclick=async()=>{
+     const vote={castId:item.id,reaction};
+     const update=data=>{
+      const next=data.casting.find(c=>c.id===item.id);
+      Object.assign(item,next);
+      for(const row of document.querySelectorAll('.cast-votes')){
+       if(row.dataset.book!==book.book_id||row.dataset.cast!==item.id)continue;
+       for(const action of row.children){
+        action.querySelector('span').textContent=next[action.dataset.reaction];
+        action.setAttribute('aria-pressed',String(action.dataset.reaction===reaction))
+       }
+      }
+      note.textContent=''
+     };
+     if(votes.dataset.busy)return;
+     votes.dataset.busy='1';
+     try{update(await request(book,vote))}
+     catch(e){note.textContent=e.message==='Вход отменён'?'':e.message}
+     finally{delete votes.dataset.busy}
+    };
+    votes.append(button)
+   }
+   caption.append(votes,note);
+   card.append(picture,caption);grid.append(card)
   }
   return grid
  }
@@ -320,15 +360,15 @@ const bookExtras=(()=>{
    const entries=value.casting||[];
    summary.textContent='Кастинг · '+entries.length;
    list.replaceChildren();
-   if(entries.length)list.append(castCards(entries.slice(0,3)));
+   if(entries.length)list.append(castCards(entries.slice(0,3),book));
    collectionLink(list,'casting',entries.length);
-   if(saved)details.open=true
+   if(saved){details.open=true;confirmAction(add)}
   }
   add.type='button';add.setAttribute('aria-haspopup','dialog');add.setAttribute('aria-label','Добавить в книжный кастинг');
   add.onclick=()=>open(book,render,null,null,'casting');
   render(data)
  }
- async function readers(container,book,cast){
+ async function readers(container,book){
   const icons=make('div'),add=make('button','Я читала');
   icons.className='reader-icons';
   icons.setAttribute('role','group');icons.setAttribute('aria-label','Прочитали');
@@ -339,10 +379,10 @@ const bookExtras=(()=>{
    add.disabled=false
   }
   add.onclick=()=>open(book,render,null,null,'read');
-  cast.replaceChildren();
+
   try{
    const data=await request(book);
-   if(container.contains(icons)){render(data);casting(cast,book,data)}
+   if(container.contains(icons))render(data)
   }
   catch{icons.textContent='Не удалось загрузить отметки'}
  }

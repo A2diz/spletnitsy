@@ -29,7 +29,7 @@ test('Verdicts replace previous selection without reinterpreting older votes',as
  assert.deepEqual(data.verdictResults,[{filmId,counts:[0,0,0,0,1]}]);
  assert.equal(data.results[0].book,1)
 });
-test('Casting requires a verified member and small JPEG, shares photo across books and volumes',async()=>{
+test('Casting requires a verified member and small JPEG, supports reactions only on club books',async()=>{
  const {values,call}=setup();
  const photo=fs.readFileSync(require.resolve('../images/covers/2c2d7c83-d772-4576-adb2-b7c7d3dc25e4.jpg'),'base64');
  const body={photo,actor:'Actor',hero:'Hero'};
@@ -39,11 +39,21 @@ test('Casting requires a verified member and small JPEG, shares photo across boo
  assert.equal(values.size,0);
  assert.equal((await call(body))[0],200);
  assert.equal((await call(body))[0],409);
- assert.equal((await call({...body,actor:''},'book=side-us'))[0],200);
+ assert.equal((await call({...body,actor:''},'book=side-us'))[0],400);
  const {groups}=(await call(null,'casting=all'))[1];
- assert.equal(groups.length,2);
- assert.equal(groups[0].casting[0].photo,groups[1].casting[0].photo);
- assert.equal(values.size,3);
+ assert.equal(groups.length,1);
+ assert.equal(values.size,2);
+ const vote={castId:groups[0].casting[0].id,reaction:'up'};
+ assert.equal((await call({...vote,password:'xxxx'}))[0],401);
+ assert.equal((await call({...vote,reaction:'bad'}))[0],400);
+ assert.equal((await call(vote,'book=side-us'))[0],400);
+ assert.equal((await call(vote))[1].casting[0].up,1);
+ assert.equal((await call(vote))[1].casting[0].up,1);
+ await call({...vote,reaction:'down'});
+ const item=(await call(null,'casting=all'))[1].groups[0].casting[0];
+ assert.equal(item.up,0);
+ assert.equal(item.down,1);
+ assert.ok(!JSON.stringify(item).includes('reactions'));
  assert.equal(groups[0].casting[0].name,'Jane');
  assert.ok(!JSON.stringify(groups).includes('member_id'));
  assert.ok(!JSON.stringify(groups).includes(photo))

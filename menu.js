@@ -43,7 +43,7 @@ document.addEventListener('click',event=>{
 // Одна форма для всех страниц клуба.
 (() => {
   const panel = document.createElement('dialog');
-  panel.id = 'joinDialog';
+  panel.id='joinDialog';panel.className='club-form-dialog';
   panel.setAttribute('aria-labelledby', 'joinTitle');
   panel.innerHTML = `
     <div class="dialog-scroll"><div class="join-head">
@@ -130,6 +130,98 @@ document.addEventListener('click',event=>{
     }
     status.scrollIntoView({block:'nearest'});
   });
+})();
+
+// One entry point for the header and pending submissions.
+const requestClubLogin=(()=>{
+ const join=navLinks.querySelector('.nav-join');
+ const account=document.createElement('button');
+ account.type='button';account.className='club-account';
+ account.setAttribute('aria-haspopup','dialog');
+ account.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="var(--blush)"/><path d="M4 21a8 7 0 0 1 16 0" fill="var(--blush)"/></svg><span></span>';
+ join.parentElement.classList.add('nav-account');
+ join.after(account);
+ const panel=document.createElement('dialog');
+ panel.id='clubLogin';panel.className='club-form-dialog';panel.setAttribute('aria-labelledby','loginTitle');
+ panel.innerHTML=`<div class="dialog-scroll">
+  <div class="join-head"><h2 id="loginTitle">Вход в клуб</h2>
+   <button type="button" class="dialog-close" aria-label="Закрыть">×</button></div>
+  <form autocomplete="off">
+   <label>Имя<select required name="member"><option value="" disabled selected>Выбери имя</option></select></label>
+   <label>Пароль<input required name="code" type="password" minlength="4" maxlength="4" autocomplete="off" placeholder="4 символа"></label>
+   <small>Вход действует во всех разделах до закрытия вкладок клуба</small>
+   <div role="alert"></div><button type="submit" class="form-submit">Войти</button>
+  </form>
+  <button type="button" class="btn-ghost" hidden>Выйти из аккаунта</button></div>`;
+ document.body.append(panel);
+ const form=panel.querySelector('form'),{member,code}=form.elements;
+ const submit=form.querySelector('button'),error=form.querySelector('[role=alert]');
+ const logout=panel.querySelector('.btn-ghost'),title=panel.querySelector('h2');
+ const local=['127.0.0.1','localhost','[::1]'].includes(location.hostname);
+ const endpoint=local?'/api/club-session':'https://bkspletnitsy.netlify.app/.netlify/functions/club-session';
+ let pending,finish,controller,authenticated=false;
+ function refresh(){
+  const session=readClubSession();
+  const label=session?.name||'Войти';
+  account.lastElementChild.textContent=label;
+  account.dataset.member=session?.name||'';
+  account.setAttribute('aria-label',session?label+' · Выйти':'Войти');
+  account.classList.toggle('signed-in',!!session);
+  if(panel.open)panel.close()
+ }
+ document.addEventListener('club-session-change',refresh);
+ window.addEventListener('pageshow',refresh);
+ refresh();
+ panel.querySelector('.dialog-close').onclick=()=>panel.close();
+ logout.onclick=()=>setClubSession(null);
+ panel.onclose=()=>{
+  controller?.abort();controller=null;
+  form.reset();member.dispatchEvent(new Event('refresh'));error.textContent='';
+  finish?.(authenticated?readClubSession():null);authenticated=false;pending=finish=null
+ };
+ async function show(fromMenu=false){
+  if(pending)return null;
+  const session=readClubSession();
+  if(session&&!fromMenu)return session;
+  pending=new Promise(resolve=>{finish=resolve});
+  title.textContent=session?session.name:'Вход в клуб';
+  logout.hidden=!session;form.hidden=!!session;
+  submit.textContent=fromMenu?'Войти':'Войти и продолжить';
+  submit.disabled=false;
+  panel.showModal();panel.querySelector(':focus')?.blur();panel.querySelector('.dialog-scroll').scrollTop=0;
+  if(!session&&member.options.length===1){
+   readContent('members').then(rows=>{
+    if(member.options.length!==1)return;
+    for(const m of rows)if(m.is_active!==false)member.add(new Option(m.display_name,m.member_id));
+    member.dispatchEvent(new Event('refresh'))
+   }).catch(()=>{error.textContent='Не удалось загрузить список участниц. Открой окно заново'})
+  }
+  return pending
+ }
+ account.onclick=()=>{
+  if(navLinks.classList.contains('open'))hamburger.click();
+  show(true)
+ };
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  if(submit.disabled)return;
+  submit.disabled=true;error.textContent='';
+  const id=member.value,name=member.selectedOptions[0].textContent;
+  const attempt=controller=new AbortController();
+  const timer=setTimeout(()=>attempt.abort(),15000);
+  try{
+   const response=await fetch(endpoint,{method:'POST',redirect:'error',signal:attempt.signal,
+    headers:{'Content-Type':'application/json'},body:JSON.stringify({member_id:id,password:code.value})});
+   if(!panel.open||controller!==attempt)return;
+   const token=response.headers.get('X-Club-Session');
+   if(response.status===401||response.status===400)error.textContent='Проверь имя и пароль';
+   else if(response.status===429)error.textContent='Слишком много попыток. Попробуй через пять минут';
+   else if(!response.ok||!token)error.textContent='Сервис входа временно недоступен';
+   else {authenticated=true;setClubSession({id,name,token})}
+  }catch{if(panel.open&&controller===attempt)error.textContent='Не удалось войти. Проверь подключение'}
+  finally{clearTimeout(timer);if(controller===attempt){code.value='';submit.disabled=false}}
+ };
+ return show
 })();
 
 // Общий список для форм и фильтра. Значение и валидация остаются у select.
@@ -308,3 +400,20 @@ document.querySelectorAll('select').forEach(enhanceSelect);
  window.addEventListener('resize',hide);
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
 })();
+
+// Keep the moving background aligned with the actual tab widths.
+for(const nav of document.querySelectorAll('.library-nav')){
+ function align(){
+  const item=nav.querySelector('[aria-current="page"]');
+  if(!item)return;
+  nav.style.setProperty('--tab-x',item.offsetLeft+'px');
+  nav.style.setProperty('--tab-y',item.offsetTop+'px');
+  nav.style.setProperty('--tab-width',item.offsetWidth+'px');
+  nav.style.setProperty('--tab-height',item.offsetHeight+'px');
+  nav.classList.add('with-indicator')
+ }
+ align();
+ new MutationObserver(align).observe(nav,{attributes:true,subtree:true,attributeFilter:['aria-current']});
+ if('ResizeObserver' in window)new ResizeObserver(align).observe(nav);
+ else window.addEventListener('resize',align)
+}

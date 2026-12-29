@@ -19,7 +19,10 @@ const {make,serviceLabel,songRow,icons}=(()=>{
     row.className='song-link';row.href=song.url;row.target='_blank';row.rel='noopener noreferrer';
     info.append(make('strong',song.title),make('small',song.artist));
     const service=serviceLabel(song.service);
-    const by=make('span',song.name);by.className='song-by';by.setAttribute('aria-label','Выбор участницы '+song.name);row.append(info,by,service);
+    const track=make('span','');track.className='track-index';track.setAttribute('aria-hidden','true');
+    track.innerHTML='<svg viewBox="0 0 24 24"><path d="M8 5 19 12 8 19Z"/></svg>';
+    info.className='track-info';
+    const by=make('span',song.name);by.className='song-by';by.setAttribute('aria-label','Выбор участницы '+song.name);row.append(track,info,by,service);
     return row
  }
  return {make,serviceLabel,songRow,icons}
@@ -45,7 +48,7 @@ const mountSongs=(()=>{
   event.preventDefault();
   if(submit.disabled)return;
   const target=selection,body=Object.fromEntries(new FormData(form));
-  form.elements.password.value='';submit.disabled=true;error.textContent='';
+  submit.disabled=true;error.textContent='';
   try{
    const id=target.book.options?form.elements.songChoice.value:target.book.book_id;
    target.render(await request(endpoint+'?book='+encodeURIComponent(id),body),true,id);
@@ -61,24 +64,18 @@ const mountSongs=(()=>{
   dialog.showModal();
   dialog.querySelector(':focus')?.blur();
   dialog.querySelector('.dialog-scroll').scrollTop=0;
-  try{
-   const select=form.elements.member_id;
-   if(select.options.length===1){
-    const members=await readContent('members');
-    if(select.options.length===1)for(const m of members)if(m.is_active!==false)select.add(new Option(m.display_name,m.member_id))
-   }
-  }catch{error.textContent='Не удалось загрузить список участниц'}
+
  }
  async function mount(container,book){
   const url=endpoint+'?book='+encodeURIComponent(book.book_id);
   container.className='playlist quotes';
-  const details=make('details',''),title=make('summary','Песни'),add=libraryAction('Добавить песню');
+  const details=make('details',''),title=make('summary','Плейлист'),add=libraryAction('Добавить песню');
   add.type='button';add.setAttribute('aria-haspopup','dialog');add.disabled=true;
   const list=make('div','Загружаем подборку…');list.setAttribute('aria-live','polite');
   details.append(title,list);container.replaceChildren(details,add);
   function render(songs,saved=false){
-   title.textContent='Песни · '+songs.length;
-   if(saved)details.open=true;
+   title.textContent='Плейлист · '+songs.length;
+   if(saved){details.open=true;confirmAction(add)}
    list.replaceChildren();
    for(const song of songs.slice(-3).reverse())list.append(songRow(song));
    collectionLink(list,'songs',songs.length);

@@ -24,13 +24,8 @@ async function startChallenge(scope,type,params,page){
  const active=challenge.status==='active'&&(!challenge.opens_at||Date.now()>=Date.parse(challenge.opens_at))&&(!challenge.closes_at||Date.now()<Date.parse(challenge.closes_at));
  const local=['127.0.0.1','localhost','[::1]'].includes(location.hostname);
  const api=(local?'/api/bingo':'https://bkspletnitsy.netlify.app/.netlify/functions/bingo')+'?challenge='+encodeURIComponent(id);
- const who=$('#who'),grid=$('#grid'),task=$('#task'),dialog=$('#panel'),pass=$('#pass'),error=$('#error');
+ const grid=$('#grid'),task=$('#task'),dialog=$('#panel'),error=$('#error');
  const make=(tag,text,cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=text;return el};
- for(const m of members.filter(m=>m.is_active!==false)){
-  who.add(new Option(m.display_name,m.member_id));
- }
- let lastMember='';
- if(!members.some(m=>m.member_id===lastMember&&m.is_active!==false))lastMember='';
  const requestedView=params.get('view');
  let view=['players','books'].includes(requestedView)?requestedView:'tasks';
  let state={version:-1,players:[]},busy=false,rating=null,current,revision;
@@ -109,7 +104,7 @@ async function startChallenge(scope,type,params,page){
   grid.className=view;grid.replaceChildren();
   const intro=$('#intro');intro.replaceChildren();
   if(view==='tasks'){
-   const p=player(lastMember);
+   const p=player(clubMember());
    intro.textContent=active?challenge.description:'Архив за '+year+' год';
    if(alphabet)return showShelf(intro);
    rows.forEach((t,i)=>{
@@ -240,8 +235,8 @@ async function startChallenge(scope,type,params,page){
  }
  stars.onpointerleave=()=>drawRating();
  function loadEntry(){
-  pass.value='';error.textContent='';revision=state.version;
-  const p=player(who.value),b=p?.books[current],done=p?.marks.includes(current);
+  error.textContent='';revision=state.version;
+  const p=player(clubMember()),b=p?.books[current],done=p?.marks.includes(current);
   $('#book').value=b?.title||'';rate(b?.rating||null);
   if(alphabet){
    const letter=rows.find(t=>t.task_id===current).rules.letter;
@@ -253,11 +248,14 @@ async function startChallenge(scope,type,params,page){
   $('#remove').hidden=!done;$('#save').textContent=done?'Сохранить изменения':'Отметить выполненным';
  }
  function edit(t){
-  current=t.task_id;$('#heading').textContent=t.title;who.value=clubMember()||lastMember;who.dispatchEvent(new Event("refresh"));loadEntry();dialog.showModal();dialog.querySelector(".dialog-scroll").scrollTop=0
+  current=t.task_id;$('#heading').textContent=t.title;entryMember=clubMember();loadEntry();dialog.showModal();dialog.querySelector(".dialog-scroll").scrollTop=0
  }
- who.onchange=loadEntry;
+ let entryMember='';
+ document.addEventListener('club-session-change',()=>{
+  if(state.version>=0&&view==='tasks')show(view)
+ });
  dialog.onclose=()=>{
-  pass.value='';
+  
   if(alphabet){$('#savedBook').hidden=true;$('#editor').hidden=false}
  };
  $('#close').onclick=()=>dialog.close();
@@ -287,7 +285,7 @@ async function startChallenge(scope,type,params,page){
  }
  async function save(done){
   if(busy||!$('#editor').reportValidity())return;
-  const title=$('#book').value.trim(),member_id=who.value;
+  const title=$('#book').value.trim();
   if(alphabet){
    if(!done||state.players.some(p=>p.marks.includes(current)))return;
    const letter=rows.find(t=>t.task_id===current).rules.letter;
@@ -297,13 +295,22 @@ async function startChallenge(scope,type,params,page){
   }
   if(done&&rating&&!title){error.textContent='Для оценки укажи книгу';return}
   if(!done&&!confirm('Удалить отметку, книгу и оценку?'))return;
-  const password=pass.value;pass.value='';busy=true;
-  $('#save').disabled=$('#remove').disabled=who.disabled=true;
+  busy=true;
+  $('#save').disabled=$('#remove').disabled=true;
   try{
-   await sync({member_id,password,task:current,done,title,rating:done?rating:null,version:revision});
-   lastMember=member_id;show('tasks');dialog.close();$('#status').textContent=done?'Сохранено':'Отметка снята'
+   const member_id=clubMember()||(await requestClubLogin())?.id;
+   if(!member_id)return;
+   if(entryMember&&entryMember!==member_id){error.textContent='Участница изменилась. Открой задание заново';return}
+   if(!entryMember&&!alphabet&&player(member_id)?.marks.includes(current)){
+    $('#remove').hidden=false;
+    if(!title){entryMember=member_id;loadEntry();error.textContent='У тебя уже есть отметка. Проверь её перед сохранением';return}
+    if(!confirm('У тебя уже есть отметка. Заменить её новой?'))return
+   }
+   entryMember=member_id;
+   await sync({member_id,task:current,done,title,rating:done?rating:null,version:revision});
+   show('tasks');dialog.close();$('#status').textContent=done?'Сохранено':'Отметка снята'
   }catch(e){error.textContent=e instanceof TypeError?'Нет связи с сервером':e.message.replace(/([^.])\.$/,'$1')}
-  finally{busy=false;$('#save').disabled=$('#remove').disabled=who.disabled=false}
+  finally{busy=false;$('#save').disabled=$('#remove').disabled=false}
  }
  $('#editor').onsubmit=e=>{e.preventDefault();save(true)};
  $('#remove').onclick=()=>save(false);

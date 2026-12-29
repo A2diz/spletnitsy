@@ -76,8 +76,6 @@ main{width:calc(100% - 2 * var(--edge));margin:var(--page-top) auto var(--space)
 .bingo small{color:var(--muted)}
 #panel{position:fixed;inset:0;margin:auto;width:var(--form-width);max-height:90dvh;color:var(--ink)}
 
-#heading{font:400 clamp(28px,7vw,32px)/1.15 var(--script);padding-right:44px;margin-bottom:20px}
-#close{position:absolute;top:var(--form-pad);right:var(--form-pad)}
 #editor,#editor label{display:grid;gap:14px;font-size:14px}
 #editor label{gap:4px}
 #editor>*{min-width:0}

@@ -5,12 +5,12 @@ function revealLibraryPanel(panel){
 (()=>{
  const nav=document.querySelector('.library-nav'),panel=document.querySelector('.quote-library');
  const catalog=document.getElementById('catalogPanel'),filters=panel.querySelector('.quote-filters');
- const titles={books:'Наши книги',songs:'Любимые песни',quotes:'Любимые цитаты',questions:'Вопросы для обсуждения',casting:'Книжный кастинг'};
+ const titles={books:'Наши книги',songs:'Плейлист',quotes:'Любимые цитаты',questions:'Вопросы для обсуждения',casting:'Книжный кастинг'};
  const wrap=document.getElementById('library');
  const tab=url=>url.searchParams.get('tab')||'books';
  const saved=new Map();
  let active,revision=0;
- function show(){
+ function show(justSaved=false){
   const target=tab(new URL(location.href));
   active=Object.hasOwn(titles,target)?target:'books';
   document.title=titles[active]+' — Сплетницы читают';
@@ -23,7 +23,7 @@ function revealLibraryPanel(panel){
   panel.hidden=main;catalog.hidden=!main;
   document.getElementById('collectionTitle').textContent=titles[active];
   revision++;
-  if(!main)load(active,revision);
+  if(!main)load(active,revision,justSaved===true);
   revealLibraryPanel(main?catalog:panel);
  }
  document.addEventListener('click',event=>{
@@ -54,11 +54,12 @@ function revealLibraryPanel(panel){
   for(const name of ['wheel','touchstart','keydown','pointerdown'])window.addEventListener(name,stop,{once:true,passive:true});
   setTimeout(stop,3000)
  }
- async function load(kind,token){
+ async function load(kind,token,justSaved){
  filters.hidden=true;
  const heading=panel.querySelector('.collection-heading');
  heading.querySelector('.library-action')?.remove();
  panel.querySelector('.fold-all')?.remove();
+ heading.querySelector('.random-quote')?.remove();
  document.getElementById('quoteShelf').textContent='Загружаем…';
  const shelf=document.querySelector('#quoteShelf'),year=document.querySelector('#quoteYear'),book=document.querySelector('#quoteBook');
  const element=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node};
@@ -70,12 +71,10 @@ function revealLibraryPanel(panel){
   if(!response.ok)throw Error();
   const groups=new Map((await response.json()).groups.map(g=>[g.id,g[kind]]));
   if(token!==revision)return;
-  const side=casting?outsideBooks.flatMap(b=>b.volumes.map(([title,,image],i)=>({
-   title,author:b.author,book_id:'side-'+b.ids[i],covers:[{src:'images/covers/extra/'+image}]
-  }))):[];
-  const all=[...current,...discussed,...side];
+  const all=[...current,...discussed];
   const add=libraryAction({songs:'Добавить песню',quotes:'Добавить цитату',questions:'Добавить вопрос',casting:'Добавить в кастинг'}[kind]);
   if(!questions||current.length)heading.append(add);
+  if(justSaved)confirmAction(add);
   add.onclick=()=>{
    const selection=questions?current[0]:{options:[...all].sort((a,b)=>a.title.localeCompare(b.title,'ru')),book_id:filters.hidden?'':book.value};
    function refresh(data,saved,id){
@@ -85,19 +84,54 @@ function revealLibraryPanel(panel){
     }
     if(token!==revision)return;
     rememberView({year:null,book:null});
-    show()
+    show(true)
    }
    if(music)mountSongs.open(selection,refresh);
    else bookExtras.addEntry(selection,questions?'question':casting?'casting':'quote',refresh)
   };
-  const books=all.filter(b=>groups.get(b.book_id)?.length);
-  if(!books.length){shelf.textContent=casting?'Здесь появятся ваши варианты актёров для книжных героев':questions?'Здесь появятся анонимные вопросы к встречам':'Здесь появятся первые '+items+' клуба';return}
+  const reading=questions?current[0]:null;
+  const books=all.filter(b=>b===reading||groups.get(b.book_id)?.length);
+  if(!books.length){shelf.textContent=casting?'Здесь появятся ваши варианты актёров для книжных героев':questions?'Вопросов к встречам пока нет':music?'Здесь появятся песни, которые напоминают нам о книгах':'Здесь появятся первые цитаты клуба';return}
   const when=b=>b.discussion_date?.slice(-4)||String(b.year||b.discussion_month?.slice(-4)||'');
   year.replaceChildren(new Option('Все годы',''));
   for(const y of [...new Set(books.map(when))].filter(Boolean).sort().reverse())year.add(new Option(y,y));
   const params=new URLSearchParams(location.search);
   year.value=params.get('year')||'';
   if(year.selectedIndex<0)year.value='';
+  if(kind==='quotes'){
+   const random=element('button','');
+   random.type='button';random.className='random-quote';
+   random.dataset.tip='Случайная цитата';
+   random.setAttribute('aria-label',random.dataset.tip);
+   random.innerHTML=`<svg viewBox="0 0 32 32" aria-hidden="true">
+    <g fill="var(--icon-pink)">
+     <path d="M12 9C6 10 2 15 2 21a5 5 0 1 0 6-5c.6-2 2-3.4 4.7-4.8Z"/>
+     <path d="M23 11c-5.3 1.5-9 5.3-9 11a5 5 0 1 0 6-5c.5-1.6 1.6-2.7 4-4Z"/>
+    </g>
+    <path fill="var(--icon-gold)" d="M23 1.5q.8 5.5 6 6.5-5.2 1-6 6.5Q22 9 17 8q5-1 6-6.5Z"/>
+   </svg>`;
+   heading.insertBefore(random,add);
+   let last;
+   random.onclick=()=>{
+    const cards=[...shelf.querySelectorAll('blockquote')];
+    const pool=cards.length>1?cards.filter(card=>card!==last):cards;
+    const card=pool[Math.floor(Math.random()*pool.length)];
+    if(!card)return;
+    last?.classList.remove('quote-pick');
+    last=card;
+    const details=card.closest('details');
+    if(details){
+     details.classList.add('instant-open');
+     details.open=true
+    }
+    card.classList.add('quote-pick');
+    const move=()=>{if(card.isConnected&&card===last){
+     card.querySelector('.copy-quote').focus({preventScroll:true});
+     card.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    }};
+    requestAnimationFrame(()=>{move();details?.classList.remove('instant-open')})
+   }
+  }
   const fold=element('button','Свернуть все');
   fold.type='button';fold.className='fold-all';fold.hidden=true;
   if(!casting)shelf.before(fold);
@@ -122,18 +156,34 @@ function revealLibraryPanel(panel){
     label.append(element('h2',b.title),element('span',[b.author,when(b)].filter(Boolean).join(' · ')));
     head.append(label);section.append(head);
     if(casting){
-     section.append(bookExtras.castCards(groups.get(b.book_id)))
+     section.append(bookExtras.castCards(groups.get(b.book_id),b))
     }else if(music){
      section.className='playlist';
      for(const song of groups.get(b.book_id).slice().reverse())section.append(songRow(song))
     }else if(questions){
-     const list=element('ol','');
-     for(const question of groups.get(b.book_id))list.append(element('li',question));
-     section.append(list)
-    }else for(const q of groups.get(b.book_id)){
-     const block=element('blockquote',q.text);
-     block.append(element('cite',q.name));section.append(block)
-    }
+     section.className='discussion-book';
+     const entries=groups.get(b.book_id)||[];
+     if(b===reading){
+      const tag=element('span','Сейчас читаем');
+      tag.className='discussion-tag';
+      label.prepend(tag)
+     }
+     if(entries.length){
+      const n=entries.length;
+      const ending=n%100>=11&&n%100<=14?'ов':n%10===1?'':[2,3,4].includes(n%10)?'а':'ов';
+      const count=element('span',n+' вопрос'+ending);
+      count.className='discussion-count';
+      label.append(count);
+      const list=element('ol','');
+      list.className='discussion-list';
+      for(const question of entries)list.append(element('li',question));
+      section.append(list)
+     }else{
+      const empty=element('p','Что хочется обсудить на встрече? Нажми «+», чтобы задать первый вопрос анонимно');
+      empty.className='discussion-empty';
+      section.append(empty)
+     }
+    }else for(const q of groups.get(b.book_id))section.append(quoteCard(q));
     if(!casting&&!book.value){
      const details=element('details',''),summary=element('summary','');
      details.open=true;details.ontoggle=updateFold;

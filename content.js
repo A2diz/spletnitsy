@@ -88,6 +88,16 @@ function showEdition(book) {
     return button;
   }));
   block.querySelector('.editions').hidden = !fan.childElementCount;
+  if(fan.childElementCount>1&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   fan.classList.add('fan-waiting');
+   const observer=new IntersectionObserver(entries=>{
+    if(!entries.some(entry=>entry.isIntersecting))return;
+    observer.disconnect();
+    const images=Array.from(fan.querySelectorAll('img'));
+    Promise.allSettled(images.map(img=>img.decode?.())).then(()=>fan.classList.remove('fan-waiting'))
+   },{threshold:.2});
+   observer.observe(fan)
+  }
   block.querySelector('.book-blurb').replaceChildren(...(book.description || '').split('\n\n').map(text => {
     const p = document.createElement('p');
     p.textContent = text;
@@ -129,16 +139,19 @@ function rememberView(changes) {
 }
 
 // Share a temporary token with open tabs on this origin, never the entered code.
-const clubSessionKey='club-session-v1';
+const clubSessionKey='club-session-v2';
+let fallbackSession=null;
 function readClubSession(){
- try{return JSON.parse(sessionStorage.getItem(clubSessionKey))}catch{return null}
+ let value;
+ try{value=JSON.parse(sessionStorage.getItem(clubSessionKey))}catch{value=fallbackSession}
+ return value?.token&&value.id&&value.name&&Number(value.token.split('.')[1])>Date.now()?value:null
 }
 const sessionChannel=typeof BroadcastChannel==='function'?new BroadcastChannel(clubSessionKey):null;
 function setClubSession(value,notify=true){
  try{
   if(value)sessionStorage.setItem(clubSessionKey,JSON.stringify(value));
   else sessionStorage.removeItem(clubSessionKey);
- }catch{return}
+ }catch{fallbackSession=value}
  updateClubForms();
  if(notify)sessionChannel?.postMessage({type:'change',value})
 }
@@ -155,56 +168,29 @@ if(sessionChannel){
 }
 function clubMember(){return readClubSession()?.id||''}
 function updateClubForms(){
- const id=clubMember();
- for(const input of document.querySelectorAll('.rating-fields input[type=password]')){
-  const row=input.closest('.rating-fields'),select=row.querySelector('select');
-  if(!select)continue;
-  const active=!!id&&Array.from(select.options).some(option=>option.value===id);
-  const previous=select.value;
-  if(active)select.value=id;
-  else if(input.disabled)select.value='';
-  if(select.id==='who'&&select.value!==previous&&select.closest('dialog[open]'))select.dispatchEvent(new Event('change'));
-  select.dispatchEvent(new Event('refresh'));
-  input.disabled=active;
-  if(active)input.value='';
-  for(const label of row.querySelectorAll('label'))label.hidden=active;
-  let badge=row.querySelector('.session-user');
-  if(!badge){
-   badge=document.createElement('button');
-   badge.type='button';badge.className='session-user';
-   badge.onclick=()=>setClubSession(null);
-   row.prepend(badge)
-  }
-  badge.hidden=!active;
-  badge.textContent=active?select.selectedOptions[0].textContent+' · Выйти':'';
- }
+ document.dispatchEvent(new Event('club-session-change'))
 }
-document.addEventListener('DOMContentLoaded',()=>{
- for(const select of document.querySelectorAll('.rating-fields select')){
-  new MutationObserver(updateClubForms).observe(select,{childList:true});
- }
- updateClubForms()
-});
-document.addEventListener('reset',()=>queueMicrotask(updateClubForms));
-window.addEventListener('pageshow',updateClubForms);
 async function clubFetch(url,options){
  if(options?.method!=='POST')return fetch(url,options);
- const body=JSON.parse(options.body),session=readClubSession();
- const reuse=session?.id===body.member_id&&!!session?.token&&!body.password;
- if(reuse)body.password=session.token;
- const response=await fetch(url,{...options,redirect:'error',body:JSON.stringify(body)});
- const token=response.headers.get('X-Club-Session');
- if(token){
-  setClubSession({id:body.member_id,token})
- }else if(reuse&&response.status===401){
-  if(readClubSession()?.token===session.token)setClubSession(null)
+ const body=JSON.parse(options.body);
+ let session=readClubSession();
+ for(let attempt=0;attempt<2;attempt++){
+  if(!session)session=await requestClubLogin();
+  if(!session)throw Error('Вход отменён');
+  if(body.member_id&&body.member_id!==session.id)throw Error('Участница изменилась. Открой форму заново');
+  const response=await fetch(url,{...options,signal:AbortSignal.timeout(20000),redirect:'error',
+   body:JSON.stringify({...body,member_id:session.id,password:session.token})});
+  if(response.status!==401||readClubSession()?.token!==session.token)return response;
+  setClubSession(null);
+  if(attempt)return response;
+  body.member_id=session.id;
+  session=null
  }
- return response
 }
 
 function collectionLink(list,kind,count){
  const [all,prompt]={
-  songs:['Все песни','К этой книге пока не добавили песен. '],
+  songs:['Весь плейлист','Какая песня у тебя ассоциируется с этой книгой? '],
   quotes:['Все цитаты','К этой книге пока не добавили цитат. '],
   casting:['Весь книжный кастинг','Кто мог бы сыграть героев этой книги? ']
  }[kind];
@@ -238,4 +224,45 @@ function chooseLibraryBook(select,book){
  select.replaceChildren(new Option('Выбери книгу',''),...book.options.map(b=>new Option(b.title,b.book_id)));
  select.value=book.book_id||'';
  select.dispatchEvent(new Event('refresh'))
+}
+
+function confirmAction(button,label='Сохранено'){
+ if(!button||button.classList.contains('action-done'))return;
+ const initial=[...button.childNodes],name=button.getAttribute('aria-label');
+ button.classList.add('action-done');
+ button.setAttribute('aria-label',label);
+ button.dataset.tip=label;
+ button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>';
+ setTimeout(()=>{
+  button.replaceChildren(...initial);
+  button.classList.remove('action-done');
+  button.setAttribute('aria-label',name);
+  button.dataset.tip=name
+ },1350)
+}
+function quoteCard(quote){
+ const block=document.createElement('blockquote'),cite=document.createElement('cite');
+ const copy=document.createElement('button'),status=document.createElement('span');
+ copy.type='button';copy.className='copy-quote';
+ copy.dataset.tip='Скопировать цитату';
+ copy.setAttribute('aria-label',copy.dataset.tip);
+ copy.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/></svg>';
+ status.setAttribute('role','status');
+ status.className='copy-status';
+ const text=document.createTextNode(quote.text);
+ cite.textContent=quote.name||'';
+ block.append(copy,text,cite,status);
+ copy.onclick=async()=>{
+  status.textContent='';
+  try{
+   await navigator.clipboard.writeText(quote.text);
+   confirmAction(copy,'Скопировано')
+  }catch{
+   const selection=window.getSelection(),range=document.createRange();
+   range.selectNodeContents(text);
+   selection.removeAllRanges();selection.addRange(range);
+   status.textContent='Текст выделен. Выбери «Копировать»'
+  }
+ };
+ return block
 }

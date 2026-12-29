@@ -48,17 +48,12 @@
 <div id="intro"></div>
 <p role="status" id="status"></p>
 <section id="grid" aria-label="Бинго"></section>
-<dialog id="panel" aria-labelledby="heading">
- <button class="dialog-close" id="close" aria-label="Закрыть">×</button>
+<dialog class="club-form-dialog" id="panel" aria-labelledby="heading">
  <div class="dialog-scroll">
- <h2 id="heading"></h2>
+ <div class="join-head"><h2 id="heading"></h2><button class="dialog-close" id="close" aria-label="Закрыть">×</button></div>
  <div id="savedBook" hidden></div>
  <form id="editor" autocomplete="off">
-  <div class="rating-fields">
-   <label>Имя<select id="who" required><option value="">Выбери имя</option></select></label>
-   <label>Пароль<input type="password" id="pass" autocomplete="off" placeholder="4 символа" required minlength="4" maxlength="4"></label>
-  </div>
-  <label>Название книги<input id="book" maxlength="160" placeholder="Можно добавить позже"></label>
+  <label>Название книги<input id="book" maxlength="160"></label>
   <div class="rate-form">
    <div class="rating-heading"><h3 id="rateTitle">Поставить оценку</h3><output id="selectedRating">— / 10</output></div>
    <div id="starsInput" role="group" aria-labelledby="rateTitle"></div>
