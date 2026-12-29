@@ -2,17 +2,31 @@ const bookExtras=(()=>{
  const local=['127.0.0.1','localhost','[::1]'].includes(location.hostname);
  const api=local?'/api/book-extras':'https://bkspletnitsy.netlify.app/.netlify/functions/book-extras';
  const make=(tag,value='')=>{const el=document.createElement(tag);el.textContent=value;return el};
+ const verdicts=[
+  ['better','Превзошла книгу'],['worthy','Достойная адаптация'],['independent','Хороша сама по себе'],
+  ['lost','Потеряли всю магию'],['skip','Лучше бы не снимали']
+ ];
  const dialog=make('dialog');
  dialog.id='extraDialog';dialog.setAttribute('aria-labelledby','extraTitle');
  dialog.innerHTML=`<div class="dialog-scroll">
-  <button type="button" class="detail-close" aria-label="Закрыть окно">×</button>
+  <button type="button" class="dialog-close detail-close" aria-label="Закрыть окно">×</button>
   <h2 id="extraTitle"></h2><div id="extraBook"></div>
   <form autocomplete="off">
+   <label hidden>Книга<select required disabled id="castBook"></select></label>
    <label>Цитата<textarea name="text" maxlength="1000" required placeholder="Вставь любимый отрывок"></textarea></label>
    <label hidden>Экранизация<select id="voteFilm" disabled required></select></label>
-   <fieldset><legend>Твой выбор</legend>
-    <label><input required type="radio" name="choice" value="book"><span><small>Книга</small><strong></strong><span></span></span></label>
-    <label><input required type="radio" name="choice" value="film"><span><small>Экранизация</small><strong></strong><span></span></span></label>
+   <fieldset class="verdict-options"><legend>Твой вердикт</legend>
+    ${verdicts.map(([id,label])=>'<label><input required type="radio" name="verdict" value="'+id+'"><span>'+label+'</span></label>').join('')}
+   </fieldset>
+   <fieldset class="casting-fields" disabled hidden>
+    <label>Имя героя<input required name="hero" maxlength="100"></label>
+    <label>Имя актёра или актрисы<input name="actor" placeholder="По желанию" maxlength="100"></label>
+    <label>Фото актёра<input required name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+    <div class="portrait-editor" hidden>
+     <canvas width="480" height="480" tabindex="0" aria-label="Передвигай фото мышью, пальцем или стрелками"></canvas>
+     <small>Передвигай фото внутри круга</small>
+     <label>Масштаб<input type="range" min="1" max="4" step="0.01" value="1"></label>
+    </div>
    </fieldset>
    <div class="rating-fields">
     <label>Имя<select name="member_id" required><option disabled selected value="">Выбери имя</option></select></label>
@@ -23,23 +37,77 @@ const bookExtras=(()=>{
  document.body.append(dialog);
  const form=dialog.querySelector('form'),submit=form.querySelector('[type=submit]'),fields=form.elements;
  const error=form.querySelector('[role=alert]');
+ const undo=make('button','Снять отметку');
+ undo.type='submit';undo.className='undo-read';undo.hidden=true;form.append(undo);
  let current;
  dialog.querySelector('.detail-close').onclick=()=>dialog.close();
- dialog.onclose=()=>{form.reset();error.textContent=''};
- async function open(book,render,film,filmId){
-  current={book,render,filmId};
-  dialog.querySelector('h2').textContent=film?'Что понравилось больше?':'Добавить цитату';
-  const sub=dialog.querySelector('#extraBook');
-  sub.hidden=!!film;sub.textContent=film?'':book.title;
-  const bookLabel=fields.choice[0].nextElementSibling,filmLabel=fields.choice[1].nextElementSibling;
-  bookLabel.children[1].textContent=book.title;
-  bookLabel.children[2].textContent=book.author;
-  function showFilm(item){
-   filmLabel.children[0].textContent=item?item.type+' · '+item.year:'Экранизация';
-   filmLabel.children[1].textContent=item?.title||'Выбери экранизацию выше';
-   filmLabel.children[2].textContent=item?.original_title!==item?.title?item.original_title||'':'';
+ const editor=form.querySelector('.portrait-editor'),preview=editor.querySelector('canvas'),zoom=editor.querySelector('input');
+ let portrait,drag;
+ function drawPortrait(dx=0,dy=0){
+  if(!portrait)return;
+  const {img}=portrait;
+  const size=Math.min(img.naturalWidth,img.naturalHeight)/zoom.value;
+  const clamp=(n,max)=>Math.max(size/2,Math.min(max-size/2,n));
+  portrait.x=clamp(portrait.x-dx*size,img.naturalWidth);
+  portrait.y=clamp(portrait.y-dy*size,img.naturalHeight);
+  const ctx=preview.getContext('2d');
+  ctx.fillStyle='#fffafb';ctx.fillRect(0,0,480,480);
+  ctx.drawImage(img,portrait.x-size/2,portrait.y-size/2,size,size,0,0,480,480)
+ }
+ zoom.oninput=()=>drawPortrait();
+ preview.onpointerdown=e=>{
+  preview.setPointerCapture(e.pointerId);
+  drag=e
+ };
+ preview.onlostpointercapture=()=>{drag=null};
+ preview.onpointermove=e=>{
+  if(!drag||drag.pointerId!==e.pointerId)return;
+  drawPortrait((e.clientX-drag.clientX)/preview.clientWidth,(e.clientY-drag.clientY)/preview.clientHeight);
+  drag=e
+ };
+ preview.onkeydown=e=>{
+  const delta={ArrowLeft:[-.03,0],ArrowRight:[.03,0],ArrowUp:[0,-.03],ArrowDown:[0,.03]}[e.key];
+  if(delta){e.preventDefault();drawPortrait(...delta)}
+ };
+ fields.photo.onchange=async()=>{
+  portrait=null;editor.hidden=true;error.textContent='';
+  const file=fields.photo.files[0];
+  if(!file)return;
+  const img=new Image(),url=URL.createObjectURL(file);
+  try{
+   img.src=url;await img.decode();
+   if(fields.photo.files[0]!==file||!dialog.open)return;
+   portrait={img,x:img.naturalWidth/2,y:img.naturalHeight/2};
+   zoom.value=1;editor.hidden=false;drawPortrait()
+  }catch{if(fields.photo.files[0]===file)error.textContent='Не удалось открыть фото'}
+  finally{URL.revokeObjectURL(url)}
+ };
+ dialog.onclose=()=>{form.reset();error.textContent='';portrait=null;editor.hidden=true};
+ function compress(){
+  if(!portrait)throw Error('Дождись предпросмотра или выбери другое фото');
+  const canvas=make('canvas'),ctx=canvas.getContext('2d');
+  for(const size of [480,384,288,216]){
+   canvas.width=canvas.height=size;
+   ctx.drawImage(preview,0,0,size,size);
+   const encoded=canvas.toDataURL('image/jpeg',.82).split(',')[1];
+   if(encoded?.length<=65536)return encoded
   }
-  showFilm(filmId?film:null);
+  throw Error('Выбери другое фото')
+ }
+ async function open(book,render,film,filmId,mode='quote'){
+  const question=mode==='question',mark=mode==='read',casting=mode==='casting';
+  current={book,render,filmId,mode};undo.hidden=!mark;
+  dialog.querySelector('h2').textContent=casting?'Книжный кастинг':film?'Вердикт экранизации':question?'Оставить вопрос':mark?'Уже читала?':'Добавить цитату';
+  const sub=dialog.querySelector('#extraBook');
+  sub.hidden=!!book.options;
+  sub.textContent=book.title||'';
+  chooseLibraryBook(fields.castBook,book);
+  function showFilm(item){
+   sub.textContent=item?book.title+' · '+item.type+' «'+item.title+'» ('+item.year+')':book.title
+  }
+  if(filmId)showFilm(film);
+  const cast=form.querySelector('.casting-fields');
+  cast.disabled=cast.hidden=!casting;
   const picker=form.querySelector('#voteFilm');
   picker.disabled=picker.parentElement.hidden=!(film&&!filmId);
   if(!picker.disabled){
@@ -48,10 +116,13 @@ const bookExtras=(()=>{
     new Option(f.type+' «'+f.title+'» · '+f.year,JSON.stringify([f.title,f.type,f.year]))));
    picker.dispatchEvent(new Event('refresh'));
   }
-  fields.text.disabled=fields.text.parentElement.hidden=!!film;
+  fields.text.disabled=fields.text.parentElement.hidden=!!film||mark||casting;
+  fields.text.parentElement.firstChild.textContent=question?'Вопрос для обсуждения':'Цитата';
+  fields.text.placeholder=question?'О чём хочется поговорить на встрече?':'Вставь любимый отрывок';
+  fields.text.maxLength=question?500:1000;
   const set=form.querySelector('fieldset');set.disabled=set.hidden=!film;
-  submit.textContent=film?'Проголосовать':'Сохранить цитату';
-  form.querySelector(':scope > small').textContent=film?'Повторное голосование заменит твой выбор':'Цитата появится в карточке книги вместе с твоим именем';
+  submit.textContent=casting?'Добавить в кастинг':film?'Проголосовать':question?'Отправить анонимно':mark?'Отметить прочитанной':'Сохранить цитату';
+  form.querySelector(':scope > small').textContent=casting?'Фото и имя героя увидят все посетители сайта':film?'Повторное голосование заменит твой выбор':question?'Вопрос появится в списке для обсуждения без твоего имени':mark?'Под обложкой появится значок с твоим именем':'Цитата появится в карточке книги вместе с твоим именем';
   dialog.showModal();dialog.querySelector(':focus')?.blur();dialog.querySelector('.dialog-scroll').scrollTop=0;
   if(fields.member_id.options.length===1){
    try{
@@ -61,7 +132,7 @@ const bookExtras=(()=>{
   }
  }
  async function request(book,body){
-  const res=await fetch(api+'?book='+encodeURIComponent(book.book_id),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+  const res=await clubFetch(api+'?book='+encodeURIComponent(book.book_id),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
   const data=await res.json();
   if(!res.ok)throw Error(data.error||'Попробуй ещё раз');
   return data
@@ -70,12 +141,16 @@ const bookExtras=(()=>{
   e.preventDefault();
   if(submit.disabled)return;
   const target=current,body=Object.fromEntries(new FormData(form));
+  const destination=target.book.options?{book_id:fields.castBook.value}:target.book;
   if(!fields.voteFilm.disabled)body.filmId=fields.voteFilm.value;
   else if(target.filmId)body.filmId=target.filmId;
+  if(target.mode==='question'){body.question=body.text;delete body.text}
+  if(target.mode==='read')body.read=e.submitter!==undo;
   fields.password.value='';submit.disabled=true;error.textContent='';
   try{
-   const data=await request(target.book,body);
-   target.render(data,true);
+   if(target.mode==='casting')body.photo=compress();
+   const data=await request(destination,body);
+   target.render(data,true,destination.book_id);
    if(body.filmId)changes?.postMessage(target.book.book_id);
    if(target===current&&dialog.open)dialog.close()
   }catch(e){if(current===target)error.textContent=e instanceof TypeError?'Нет связи с сервером':e.message}
@@ -83,23 +158,26 @@ const bookExtras=(()=>{
  };
  async function quotes(container,book){
   container.className='quotes';
-  const details=make('details'),summary=make('summary','Цитаты'),add=make('button','+ Добавить цитату'),list=make('div');
+  const details=make('details'),summary=make('summary','Цитаты'),add=libraryAction('Добавить цитату'),list=make('div');
   add.type='button';add.setAttribute('aria-haspopup','dialog');add.disabled=true;
   details.append(summary,list);container.replaceChildren(details,add);
   function render(data,saved){
    summary.textContent='Цитаты · '+data.quotes.length;
    list.replaceChildren();
-   if(!data.quotes.length)list.textContent='Здесь появятся любимые строки из книги';
-   for(const q of data.quotes){
+   const preview=!!container.closest('dialog');
+   for(const q of preview?data.quotes.slice(0,3):data.quotes){
     const block=make('blockquote',q.text);
     block.append(make('cite',q.name));list.append(block)
    }
-   if(saved){details.open=true;list.scrollTop=0}
+   collectionLink(list,'quotes',data.quotes.length);
+   if(saved)details.open=true
   }
   add.onclick=()=>open(book,render);
   try{
    const data=await request(book);
    render(data);add.disabled=false;
+   const cast=container.parentElement.querySelector('.book-casting');
+   if(cast)casting(cast,book,data);
    const credits=container.parentElement.querySelector('.screen-credits');
    if(credits&&book.adaptations?.length)bindVotes(credits,book,data)
   }
@@ -137,7 +215,7 @@ const bookExtras=(()=>{
   });
   let vote;
   if(tickets.length){
-   vote=make('button','Проголосовать');
+   vote=libraryAction('Вынести вердикт');
    vote.type='button';vote.setAttribute('aria-haspopup','dialog');
    vote.onclick=()=>open(book,render,book.adaptations[0],controls.length===1?controls[0].id:null);
    container.append(vote)
@@ -150,31 +228,24 @@ const bookExtras=(()=>{
     if(saved)container.querySelector('details').open=true
    }
    for(const {id,button,name,ticket} of controls){
-    const result=data.results.find(r=>r.filmId===id);
+    const result=data.verdictResults?.find(r=>r.filmId===id);
     button.replaceChildren();
     button.disabled=!result;
     if(!ticket)button.append(make('span',name));
     if(!result){button.append(make('small','Голосование недоступно'));continue}
-    const total=result.book+result.film;
+    const total=result.counts.reduce((sum,n)=>sum+n,0);
     if(total){
-     const bar=make('i');
-     bar.className='vote-scale';
-     bar.style.setProperty('--share',100*result.book/total+'%');
-     bar.dataset.tip='Книга и экранизация';
-     const outcome=result.book===result.film?'Поровну':result.book>result.film?'Лидирует книга':'Лидирует экранизация';
-     bar.setAttribute('role','img');
-     bar.setAttribute('aria-label',outcome);
-     if(ticket)bar.tabIndex=0;
-     else button.setAttribute('aria-label',[name,outcome,'Проголосовать'].join('. '));
-     button.append(bar)
+     const rows=make('span');rows.className='verdict-bars';
+     verdicts.forEach(([,label],i)=>{
+      if(!result.counts[i])return;
+      const line=make('span',label);
+      const bar=make('span');bar.style.setProperty('--share',100*result.counts[i]/total+'%');
+      bar.setAttribute('role','img');bar.setAttribute('aria-label',Math.round(100*result.counts[i]/total)+'%');
+      line.append(bar);rows.append(line)
+     });
+     button.append(rows)
     }
-    if(ticket){
-     if(!total)button.append(make('small','Пока нет голосов'));
-     continue
-    }
-    const label=total?'Проголосовать':'Отдать первый голос';
-    button.append(make('small',label));
-    if(!total)button.setAttribute('aria-label',name+'. '+label)
+    if(!ticket||!total)button.append(make('small',ticket?'Пока нет вердиктов':'Вынести вердикт'))
    }
   }
   async function reload(){
@@ -204,5 +275,79 @@ const bookExtras=(()=>{
    }
   }
  }
- return {quotes,cinema}
+ function questions(book){
+  const button=document.getElementById('askQuestion'),status=document.getElementById('questionStatus');
+  button.disabled=false;
+  button.onclick=()=>{
+   status.textContent='';
+   open(book,()=>{status.textContent='Вопрос добавлен анонимно'},null,null,'question')
+  }
+ }
+ function readerIcon(name){
+  const icon=make('span');
+  icon.className='reader-icon';icon.tabIndex=0;
+  icon.setAttribute('role','img');icon.setAttribute('aria-label',name);
+  icon.dataset.tip=name;
+  const colors={
+   'Наташа':'#ffb6d2','Даша':'#c5e8df','Лена':'#ffe19b','Маша':'#d9cefa',
+   'Лиза':'#c6e4ff','Юля':'#ffcead','Алиса':'#cde9b8','Маруся':'#f6d2f3',
+   'Ксюша':'#bce9f2','Ксения':'#f7d8b5'
+  };
+  icon.style.backgroundColor=colors[name]||'var(--wash)';
+  icon.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+
+   '<path d="M12.5 9a4 4 0 1 1 7 0M8 19v-3a8 8 0 0 1 16 0v3M9 17q5 0 8-5 2 4 6 5a7 7 0 0 1-14 0ZM6 28q2-4 6-4m8 0q4 0 6 4"/>'+
+   '</svg>';
+  return icon
+ }
+ function castCards(entries){
+  const grid=make('div');grid.className='cast-cards';
+  for(const item of entries){
+   const card=make('figure'),img=new Image(),caption=make('figcaption');
+   img.loading='lazy';img.alt=item.actor||item.hero;
+   img.src=api+'?photo='+encodeURIComponent(item.photo);
+   caption.append(make('strong',item.hero));
+   if(item.actor)caption.append(make('span',item.actor));
+   caption.append(make('small','Выбор · '+item.name));
+   card.append(img,caption);grid.append(card)
+  }
+  return grid
+ }
+ function casting(container,book,data){
+  const details=make('details'),summary=make('summary'),list=make('div'),add=libraryAction('Добавить в кастинг');
+  container.className='book-casting quotes';
+  details.append(summary,list);container.replaceChildren(details,add);
+  function render(value,saved){
+   const entries=value.casting||[];
+   summary.textContent='Кастинг · '+entries.length;
+   list.replaceChildren();
+   if(entries.length)list.append(castCards(entries.slice(0,3)));
+   collectionLink(list,'casting',entries.length);
+   if(saved)details.open=true
+  }
+  add.type='button';add.setAttribute('aria-haspopup','dialog');add.setAttribute('aria-label','Добавить в книжный кастинг');
+  add.onclick=()=>open(book,render,null,null,'casting');
+  render(data)
+ }
+ async function readers(container,book,cast){
+  const icons=make('div'),add=make('button','Я читала');
+  icons.className='reader-icons';
+  icons.setAttribute('role','group');icons.setAttribute('aria-label','Прочитали');
+  add.className='btn-ghost';add.type='button';add.disabled=true;add.setAttribute('aria-haspopup','dialog');
+  container.replaceChildren(add,icons);
+  function render(data){
+   icons.replaceChildren(...data.readers.map(readerIcon));
+   add.disabled=false
+  }
+  add.onclick=()=>open(book,render,null,null,'read');
+  cast.replaceChildren();
+  try{
+   const data=await request(book);
+   if(container.contains(icons)){render(data);casting(cast,book,data)}
+  }
+  catch{icons.textContent='Не удалось загрузить отметки'}
+ }
+ function addEntry(book,mode,refresh){
+  open(book,refresh,null,null,mode)
+ }
+ return {quotes,cinema,readers,questions,castCards,addEntry}
 })();

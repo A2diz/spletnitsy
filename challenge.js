@@ -13,10 +13,9 @@ const art=[
 '<path d="M28 12H72V86L50 68 28 86Z" fill="#e889a3"/><path d="M50 22l6 11 13 2-10 9 2 13-11-6-11 6 2-13-10-9 13-2Z" fill="#ffe7a4"/>',
 '<path d="M50 83C-25 34 31-4 50 32C72-4 125 34 50 83Z" fill="#fd8eaa"/><path d="M24 40Q26 29 34 30" stroke="white" stroke-width="5"/>'
 ];
-async function startChallenge(){
- const $=s=>document.querySelector(s);
- const alphabet=document.body.classList.contains('alphabet');
- const type=alphabet?'alphabet':'bingo';
+async function startChallenge(scope,type,params,page){
+ const $=s=>scope.querySelector(s);
+ const alphabet=type==='alphabet';
  const [all,tasks,members]=await Promise.all(['challenges','challenge-tasks','members'].map(readContent));
  const challenge=all.find(c=>c.challenge_type===type&&String(c.year)===challengeYear&&c.rules.public_results&&['active','closed','archived'].includes(c.status));
  if(!challenge){$('#status').textContent='Челлендж пока недоступен';$('.controls').hidden=true;return}
@@ -30,9 +29,11 @@ async function startChallenge(){
  for(const m of members.filter(m=>m.is_active!==false)){
   who.add(new Option(m.display_name,m.member_id));
  }
- let lastMember=localStorage.getItem('bingo-member')||'';
+ let lastMember='';
  if(!members.some(m=>m.member_id===lastMember&&m.is_active!==false))lastMember='';
- let view='tasks',state={version:-1,players:[]},busy=false,rating=null,current,revision;
+ const requestedView=params.get('view');
+ let view=['players','books'].includes(requestedView)?requestedView:'tasks';
+ let state={version:-1,players:[]},busy=false,rating=null,current,revision;
  const person=value=>members.find(m=>m.member_id===value);
  const player=value=>state.players.find(p=>p.name.toLowerCase()===person(value)?.display_name.toLowerCase());
  const records=t=>state.players.filter(p=>p.marks.includes(t.task_id));
@@ -70,7 +71,7 @@ async function startChallenge(){
    button.innerHTML=taskIcon(t,i);
    if(owner){
     button.append(make('span',book.title,'spine-title'));
-    button.title=book.title;
+    button.dataset.tip=book.title;
    }else{
     const stamp=make('span','','stamp');
     stamp.setAttribute('aria-hidden','true');
@@ -98,8 +99,13 @@ async function startChallenge(){
  }
  function show(next){
   view=next;
-  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+  if(scope.isConnected){
+   rememberView({view:view==='tasks'?null:view,task:view==='books'?task?.value:null});
+   page.query=new URLSearchParams(location.search)
+  }
+  scope.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
   if(filter){filter.hidden=view!=='books';task.dispatchEvent(new Event('refresh'))}
+  const expanded=new Set([...grid.querySelectorAll('details[open]')].map(row=>row.dataset.name));
   grid.className=view;grid.replaceChildren();
   const intro=$('#intro');intro.replaceChildren();
   if(view==='tasks'){
@@ -139,7 +145,7 @@ async function startChallenge(){
     rows.forEach((t,i)=>{
      const done=p.marks.includes(t.task_id);
      const cell=make('i',String(i+1).padStart(2,'0'),done?'filled':'');
-     cell.title=t.title;slots.append(cell);
+     cell.dataset.tip=t.title;slots.append(cell);
      if(!done)return;
      cell.innerHTML=taskIcon(t,i);
      const book=p.books[t.task_id],line=make('p',''),info=make('span','');
@@ -150,6 +156,7 @@ async function startChallenge(){
      if(book?.rating)line.append(score(book.rating));
      row.append(line)
     });
+    row.dataset.name=p.name;row.open=expanded.has(p.name);
     grid.append(row);
    }
    if(!grid.children.length)intro.textContent=alphabet?'Здесь появятся участницы, заполнившие хотя бы одну букву':'Здесь появятся участницы, выполнившие хотя бы одно задание'
@@ -202,8 +209,19 @@ async function startChallenge(){
   option.icon=taskIcon(t,i);
   task.add(option)
  });
- if(task)task.onchange=()=>show('books');
- document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(task)task.value='';show(b.dataset.view)});
+ if(task){
+  const selected=params.get('task');
+  task.value=view==='books'&&rows.some(t=>t.task_id===selected)?selected:'';
+  task.onchange=()=>show('books');
+ }
+ scope.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(view!==b.dataset.view)show(b.dataset.view)});
+ page.restore=query=>{
+  const next=['players','books'].includes(query.get('view'))?query.get('view'):'tasks';
+  const selected=query.get('task')||'';
+  if(next===view&&(next!=='books'||!task||task.value===selected))return;
+  if(task&&next==='books')task.value=selected;
+  show(next)
+ };
  const stars=$('#starsInput');
  function drawRating(preview=rating){
   [...stars.children].forEach((el,i)=>{
@@ -235,7 +253,7 @@ async function startChallenge(){
   $('#remove').hidden=!done;$('#save').textContent=done?'Сохранить изменения':'Отметить выполненным';
  }
  function edit(t){
-  current=t.task_id;$('#heading').textContent=t.title;who.value=lastMember;who.dispatchEvent(new Event("refresh"));loadEntry();dialog.showModal();dialog.querySelector(".dialog-scroll").scrollTop=0
+  current=t.task_id;$('#heading').textContent=t.title;who.value=clubMember()||lastMember;who.dispatchEvent(new Event("refresh"));loadEntry();dialog.showModal();dialog.querySelector(".dialog-scroll").scrollTop=0
  }
  who.onchange=loadEntry;
  dialog.onclose=()=>{
@@ -244,7 +262,7 @@ async function startChallenge(){
  };
  $('#close').onclick=()=>dialog.close();
  async function sync(body){
-  const res=await fetch(api,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+  const res=await clubFetch(api,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
   const data=await res.json();
   if(!res.ok){
    if(res.status===409){
@@ -283,7 +301,7 @@ async function startChallenge(){
   $('#save').disabled=$('#remove').disabled=who.disabled=true;
   try{
    await sync({member_id,password,task:current,done,title,rating:done?rating:null,version:revision});
-   lastMember=member_id;localStorage.setItem('bingo-member',lastMember);show('tasks');dialog.close();$('#status').textContent=done?'Сохранено':'Отметка снята'
+   lastMember=member_id;show('tasks');dialog.close();$('#status').textContent=done?'Сохранено':'Отметка снята'
   }catch(e){error.textContent=e instanceof TypeError?'Нет связи с сервером':e.message.replace(/([^.])\.$/,'$1')}
   finally{busy=false;$('#save').disabled=$('#remove').disabled=who.disabled=false}
  }
@@ -291,7 +309,9 @@ async function startChallenge(){
  $('#remove').onclick=()=>save(false);
  async function refresh(){try{await sync()}catch{$('#status').textContent='Не удалось загрузить задания. Обнови страницу'}}
  await refresh();
- if(local)setInterval(()=>{if(!document.hidden&&!busy)refresh()},5000);
- else document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy)refresh()});
+ if(scope.isConnected)revealSections('#grid');
+ page.resume=()=>{if(scope.isConnected&&!document.hidden&&!busy)refresh()};
+ if(local)setInterval(page.resume,5000);
+ document.addEventListener('visibilitychange',page.resume);
 }
-if(['bingo','alphabet'].includes(challengeTab))startChallenge().catch(contentError);
+setupChallenges();

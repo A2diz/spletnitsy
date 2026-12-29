@@ -48,6 +48,17 @@ async function loadCatalog() {
   const next = archive.meetings.find(m => m.status === 'upcoming');
   const count = document.querySelector('#bookCountStat');
   if (count) count.textContent = discussed.length;
+  const note = document.querySelector('.intro-note');
+  if (note && current.length) {
+    const {title, author, covers} = current[0];
+    const cover = note.querySelector('img');
+    cover.hidden = !covers?.[0]?.src;
+    if (!cover.hidden) cover.src = covers[0].src;
+    note.querySelector('small').textContent = next?.date ? 'Обсуждаем ' + formatDate(next.date) : 'Сейчас читаем';
+    note.querySelector('b').textContent = title;
+    note.querySelector('span').textContent = author;
+    note.hidden = false;
+  }
   const time = document.querySelector('.upcoming time');
   if (time && next) {
     time.dateTime = next.date;
@@ -92,4 +103,139 @@ function showEdition(book) {
 // One shared rating mark for buttons, averages and individual scores.
 function ratingStar(){
   return '<svg class="rating-star" aria-hidden="true" viewBox="0 0 32 32"><path d="M14.4 4.7Q15.6.9 17 4.7L19.6 12 27 13Q30.6 13.5 27.8 16L22 20.3 23.6 27.4Q24.3 30.9 21.3 29L15.6 24.7 9.5 28.7Q6.6 30.4 7.4 27L9.1 20 3.5 15.3Q.7 12.9 4.5 12.5L11.8 11.8Z"/><path d="M12.9 14.5Q14.3 14.5 15.3 10" fill="none" stroke="white" stroke-linecap="round" stroke-width="1.7"/><path d="M25.8 1q.5 4 4 4.5-3.5.5-4 4.5-.5-4-4-4.5 3.5-.5 4-4.5" fill="currentColor" stroke="none"/></svg>';
+}
+
+// Анимируем раздел один раз, не трогая положение прокрутки и фокус.
+function revealSections(selector, className = 'section-arrived') {
+  if (!('IntersectionObserver' in window) || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      target.classList.add(className);
+      observer.unobserve(target);
+    }
+  });
+  document.querySelectorAll(selector).forEach(section => observer.observe(section));
+}
+
+// Сохраняем только выбранные разделы в адресе текущей вкладки.
+function rememberView(changes) {
+  const url = new URL(location.href);
+  for (const [key, value] of Object.entries(changes)) {
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+  }
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+}
+
+// Share a temporary token with open tabs on this origin, never the entered code.
+const clubSessionKey='club-session-v1';
+function readClubSession(){
+ try{return JSON.parse(sessionStorage.getItem(clubSessionKey))}catch{return null}
+}
+const sessionChannel=typeof BroadcastChannel==='function'?new BroadcastChannel(clubSessionKey):null;
+function setClubSession(value,notify=true){
+ try{
+  if(value)sessionStorage.setItem(clubSessionKey,JSON.stringify(value));
+  else sessionStorage.removeItem(clubSessionKey);
+ }catch{return}
+ updateClubForms();
+ if(notify)sessionChannel?.postMessage({type:'change',value})
+}
+if(sessionChannel){
+ sessionChannel.onmessage=({data})=>{
+  if(data?.type==='request'){
+   const value=readClubSession();
+   if(value)sessionChannel.postMessage({type:'reply',value})
+  }else if(data?.type==='change'||(data?.type==='reply'&&!clubMember())){
+   setClubSession(data.value,false)
+  }
+ };
+ if(!readClubSession())sessionChannel.postMessage({type:'request'})
+}
+function clubMember(){return readClubSession()?.id||''}
+function updateClubForms(){
+ const id=clubMember();
+ for(const input of document.querySelectorAll('.rating-fields input[type=password]')){
+  const row=input.closest('.rating-fields'),select=row.querySelector('select');
+  if(!select)continue;
+  const active=!!id&&Array.from(select.options).some(option=>option.value===id);
+  const previous=select.value;
+  if(active)select.value=id;
+  else if(input.disabled)select.value='';
+  if(select.id==='who'&&select.value!==previous&&select.closest('dialog[open]'))select.dispatchEvent(new Event('change'));
+  select.dispatchEvent(new Event('refresh'));
+  input.disabled=active;
+  if(active)input.value='';
+  for(const label of row.querySelectorAll('label'))label.hidden=active;
+  let badge=row.querySelector('.session-user');
+  if(!badge){
+   badge=document.createElement('button');
+   badge.type='button';badge.className='session-user';
+   badge.onclick=()=>setClubSession(null);
+   row.prepend(badge)
+  }
+  badge.hidden=!active;
+  badge.textContent=active?select.selectedOptions[0].textContent+' · Выйти':'';
+ }
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ for(const select of document.querySelectorAll('.rating-fields select')){
+  new MutationObserver(updateClubForms).observe(select,{childList:true});
+ }
+ updateClubForms()
+});
+document.addEventListener('reset',()=>queueMicrotask(updateClubForms));
+window.addEventListener('pageshow',updateClubForms);
+async function clubFetch(url,options){
+ if(options?.method!=='POST')return fetch(url,options);
+ const body=JSON.parse(options.body),session=readClubSession();
+ const reuse=session?.id===body.member_id&&!!session?.token&&!body.password;
+ if(reuse)body.password=session.token;
+ const response=await fetch(url,{...options,redirect:'error',body:JSON.stringify(body)});
+ const token=response.headers.get('X-Club-Session');
+ if(token){
+  setClubSession({id:body.member_id,token})
+ }else if(reuse&&response.status===401){
+  if(readClubSession()?.token===session.token)setClubSession(null)
+ }
+ return response
+}
+
+function collectionLink(list,kind,count){
+ const [all,prompt]={
+  songs:['Все песни','К этой книге пока не добавили песен. '],
+  quotes:['Все цитаты','К этой книге пока не добавили цитат. '],
+  casting:['Весь книжный кастинг','Кто мог бы сыграть героев этой книги? ']
+ }[kind];
+ const link=document.createElement('a');
+ link.href='books.html?tab='+kind+'#library';
+ link.textContent=all+' →';
+ if(count){
+  link.className='all-quotes';
+  list.append(link);
+ }else{
+  const note=document.createElement('span');
+  note.className='collection-note';
+  note.append(prompt,link);
+  list.append(note)
+ }
+}
+
+function libraryAction(label){
+ const action=document.createElement('button');
+ action.type='button';
+ action.className='library-action';
+ action.textContent='+';
+ action.setAttribute('aria-label',label);
+ action.setAttribute('aria-haspopup','dialog');
+ action.dataset.tip=label;
+ return action
+}
+function chooseLibraryBook(select,book){
+ select.parentElement.hidden=select.disabled=!book.options;
+ if(!book.options)return;
+ select.replaceChildren(new Option('Выбери книгу',''),...book.options.map(b=>new Option(b.title,b.book_id)));
+ select.value=book.book_id||'';
+ select.dispatchEvent(new Event('refresh'))
 }

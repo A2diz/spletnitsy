@@ -1,5 +1,5 @@
 .stats,.stats *{box-sizing:border-box}
-.recap{width:min(90%,1120px);margin:30px auto 64px}
+.recap{width:calc(100% - 2 * var(--edge));margin:var(--page-top) auto var(--space)}
 .recap :is(ul,ol,p,h2){padding:0;margin:0;list-style:none}
 .recap button,.recap summary{cursor:pointer;color:inherit;font:inherit}
 #periods,.recap-toggle{display:flex;justify-content:center;gap:8px;align-items:center}
@@ -92,11 +92,11 @@
 .passport b{color:#235344;background:#dbf3e7}
 .passport button[aria-pressed=true],.passport button:hover{background:#336654;color:white}
 .motif-tags button[aria-pressed=true],.motif-tags button:hover{background:var(--burgundy);color:white}
-.country-books,.motif-books{max-height:180px;overflow:auto;scrollbar-width:thin;scrollbar-color:#b67d91 transparent}
+.country-books,.motif-books{max-height:180px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent;overscroll-behavior:contain;padding-right:6px}
 .country-books>div,.motif-books>div{display:flex;align-items:center;gap:12px;margin:8px 0;font:650 15px var(--sans)}
 .recap-grid :is(.country-books,.motif-books) img{width:32px;height:48px;flex:none}
 .cinema li>strong{display:block;margin:4px 5px 12px}
-.cinema button{display:block;text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px;font-size:14px;font-weight:650}
+.cinema button{display:block;text-align:center;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px;font-size:14px;font-weight:650}
 .cinema button:hover{border-color:var(--rose);background:#fff6fa}
 .cinema button small{color:var(--burgundy);margin-top:5px;font-weight:650;font-size:13px}
 @media(max-width:800px){.recap-hero:before{inset:auto -40% -110px;height:calc(clamp(132px,40vw,195px) + 145px)}}

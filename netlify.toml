@@ -6,3 +6,23 @@
   node_bundler = "esbuild"
   external_node_modules = ["bcryptjs", "pg"]
   included_files = ["node_modules/bcryptjs/**"]
+
+[[redirects]]
+  from = "/quotes.html"
+  to = "/books.html?tab=quotes#library"
+  status = 301
+
+[[redirects]]
+  from = "/songs.html"
+  to = "/books.html?tab=songs#library"
+  status = 301
+
+[[redirects]]
+  from = "/questions.html"
+  to = "/books.html?tab=questions#library"
+  status = 301
+
+[[redirects]]
+  from = "/casting.html"
+  to = "/books.html?tab=casting#library"
+  status = 301

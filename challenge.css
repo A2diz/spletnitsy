@@ -5,7 +5,7 @@ button,input,select{font:inherit;color:inherit;min-width:0}
 button{border:none;background:none;cursor:pointer;padding:0}
 button:disabled{cursor:default}
 h1,h2,h3,p{margin:0}
-main{width:91%;margin:36px auto 70px}
+main{width:calc(100% - 2 * var(--edge));margin:var(--page-top) auto var(--space)}
 #years,#views,.controls,#intro{display:flex;align-items:center;justify-content:center;gap:10px}
 #years{margin:18px auto 12px;flex-wrap:wrap;gap:14px}
 #years:before,#years:after{content:'';height:1px;width:min(17vw,126px);background:linear-gradient(to right,transparent,var(--rose))}
@@ -13,12 +13,12 @@ main{width:91%;margin:36px auto 70px}
 #years a{color:var(--muted);font:700 20px/1.5 var(--sans);text-decoration:none;padding:0 6px}
 #years a[aria-current]{color:var(--burgundy)}
 #years a:hover{color:var(--burgundy)}
-.controls{justify-content:space-between;flex-wrap:wrap}
+.controls{flex-direction:column;align-items:flex-start;gap:14px}
 #views{padding:5px;border:1px solid var(--line);border-radius:32px;background:var(--paper);gap:2px}
 #views button,#taskFilter .pick{font-size:15px;font-weight:650;line-height:22px}
 #views button{padding:10px 21px;border-radius:30px}
 #views [aria-pressed=true]{background:var(--burgundy);color:white}
-#editor select,#editor input{border:1px solid #e4b7c8;background:var(--paper);padding:11px 14px;border-radius:14px;max-width:100%;font-size:16px}
+#editor select,#editor input{height:var(--control);border:1px solid var(--line);background:white;padding:0 13px;border-radius:var(--field);max-width:100%;font-size:16px}
 #taskFilter{position:relative;width:min(100%,330px);z-index:2}
 #intro,#status{color:var(--muted);font-size:14px}
 #intro{justify-content:flex-start;flex-wrap:wrap;margin:20px 0}
@@ -37,7 +37,7 @@ main{width:91%;margin:36px auto 70px}
 .tile:before{content:'';position:absolute;inset:5px;border:1px dashed var(--edge);border-radius:12px;pointer-events:none}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.card:hover{transform:translateY(-3px)}}
 .tile:focus-visible{outline-offset:-4px}
-.tile svg{width:74px;stroke:#67243e;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:none;transition:transform .2s}
+.tile svg{width:74px;stroke:var(--icon-ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:none;transition:transform .2s}
 .tile:hover svg{transform:translateY(-3px) rotate(-5deg)}
 .tile .title{display:grid;place-items:center;min-height:2.4em;font:650 17px/1.22 var(--sans);text-wrap:balance}
 
@@ -74,27 +74,27 @@ main{width:91%;margin:36px auto 70px}
 .entry small{width:100%;font-weight:500}
 .entry p span{border-radius:18px;padding:5px 12px;background:var(--tint);max-width:100%}
 .bingo small{color:var(--muted)}
-#panel{position:fixed;inset:0;margin:auto;width:min(92vw,460px);max-height:90dvh;--space:26px;color:var(--ink)}
-#panel::backdrop{background:#360b2466;backdrop-filter:blur(4px)}
-#heading{font:400 32px/1.1 var(--script);padding-right:44px;margin-bottom:20px}
-#close{position:absolute;top:10px;right:20px;width:40px;height:40px;font-size:26px}
-#editor,#editor label{display:grid;gap:12px;font-size:14px}
+#panel{position:fixed;inset:0;margin:auto;width:var(--form-width);max-height:90dvh;color:var(--ink)}
+
+#heading{font:400 clamp(28px,7vw,32px)/1.15 var(--script);padding-right:44px;margin-bottom:20px}
+#close{position:absolute;top:var(--form-pad);right:var(--form-pad)}
+#editor,#editor label{display:grid;gap:14px;font-size:14px}
 #editor label{gap:4px}
 #editor>*{min-width:0}
-#editor label{min-width:0;color:var(--muted);font-weight:600}
+#editor label{min-width:0;color:var(--ink);font-weight:600}
 #editor :is(input,select){width:100%;min-width:0;color:var(--ink);font-weight:500}
-#editor .rating-fields{grid-template-columns:1.15fr 1fr}
+
 #editor .rate-form{margin:4px 0 0;padding-top:14px}
 #editor #starsInput{margin-bottom:0}
 #editor small{text-align:center}
 #editor #remove{text-decoration:underline;text-underline-offset:3px}
 #editor #save{border-radius:28px}
-@media(max-width:370px){#editor .rating-fields{grid-template-columns:1fr}}
+
 #error,#remove{color:var(--burgundy)}
 #error:empty{display:none}
 @media(max-width:900px){.tasks{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:680px){
- .bingo .page-title{font-size:clamp(29px,8.5vw,43px)}
+
  #grid.tasks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  #views,#taskFilter{width:100%}
  #views button,#taskFilter .pick{font-size:13px}
@@ -110,7 +110,7 @@ main{width:91%;margin:36px auto 70px}
  .card{padding:4px}
  .tile{padding-inline:10px}
  .count{margin-top:0}
- #panel{--space:18px}
+
 
 }
 

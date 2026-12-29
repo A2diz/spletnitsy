@@ -45,7 +45,8 @@ async function startRecap(){
  };
  const icon=k=>'<svg class="recap-icon" aria-hidden="true" viewBox="0 0 32 32">'+icons[k]+'</svg>';
  const score=n=>'<span class="recap-score">'+ratingStar()+fmt(n)+'</span>';
- const period=new URLSearchParams(location.search).get('year');
+ const params=new URLSearchParams(location.search);
+ const period=params.get('year');
  const current=years.find(y=>String(y)===period)??(period==='all'?'all':years[0]);
  for(const y of [...years,'all']){
   const a=document.createElement('a');a.textContent=y==='all'?'Все годы':y;a.href='?year='+y;
@@ -93,13 +94,16 @@ async function startRecap(){
  </div>
 `;
  report.setAttribute('aria-busy','false');
+ revealSections('.recap-hero, .numbers, .recap-grid > section');
  bookExtras.cinema(report.querySelector('.cinema details'),books);
- function explore(selector,output,counts,match){
+ function explore(key,selector,output,counts,match){
+  const selected=params.get(key);
+  const initial=counts.some(([label])=>label===selected)?selected:counts[0]?.[0];
   const area=report.querySelector(selector),list=report.querySelector(output);
   counts.forEach(([label,n],i)=>{
    const btn=document.createElement('button');
    btn.type='button';btn.innerHTML=text(label)+' <b>'+n+'</b>';
-   btn.onclick=()=>{
+   function select(){
     for(const child of area.children)child.setAttribute('aria-pressed',String(child===btn));
     list.replaceChildren();
     for(const book of books.filter(b=>match(b,label))){
@@ -107,11 +111,13 @@ async function startRecap(){
      list.append(item)
     }
    };
-   area.append(btn);if(!i)btn.click()
+   btn.onclick=()=>{select();rememberView({[key]:i?label:null})};
+   area.append(btn);
+   if(label===initial)select()
   })
  }
- explore('.passport','.country-books',s.countries,(b,label)=>b.author_country===label);
- explore('.motif-tags','.motif-books',s.tropes.slice(0,8),(b,label)=>b.tropes?.includes(label));
+ explore('country','.passport','.country-books',s.countries,(b,label)=>b.author_country===label);
+ explore('trope','.motif-tags','.motif-books',s.tropes.slice(0,8),(b,label)=>b.tropes?.includes(label));
  const plot=document.querySelector('#plot');
  const labels=all?[...years].reverse():months;
  const groups=labels.map((label,i)=>books.filter(b=>all?b.year===label:b.month===i));
@@ -127,10 +133,14 @@ async function startRecap(){
    btn.style.setProperty('--height',values[i]/max*78+'%');
    btn.innerHTML='<b>'+fmt(hours?Math.round(values[i]/6)/10:values[i])+'</b><i></i><span>'+(all?label:label.slice(0,3))+'</span>';
    btn.setAttribute('aria-label',label+': '+amount(values[i]));
-   btn.setAttribute('role','img');btn.title=btn.getAttribute('aria-label');
+   btn.setAttribute('role','img');
    btn.classList.toggle('peak',values[i]===max);plot.append(btn)
   });
 
  }
- switches.forEach((b,i)=>b.onclick=()=>draw(i));draw(0)
+ switches.forEach((b,i)=>b.onclick=()=>{
+  draw(i);
+  rememberView({unit:i?'hours':null});
+ });
+ draw(params.get('unit')==='hours'?1:0)
 }

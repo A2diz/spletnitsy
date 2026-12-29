@@ -145,13 +145,13 @@ async function submitRating(remove=false){
   field.value='';
   setRatingStatus('Сохраняем…');
   try {
-    const response=await fetch(scoresURL,{method:'POST',headers:{'Content-Type':'application/json'},body,redirect:'error',signal:AbortSignal.timeout(15000)});
+    const response=await clubFetch(scoresURL,{method:'POST',headers:{'Content-Type':'application/json'},body,redirect:'error',signal:AbortSignal.timeout(15000)});
     if(response.status===401)return setRatingStatus('Проверь имя и пароль');
     if(response.status===429)return setRatingStatus('Много попыток. Попробуй через пять минут');
     if(response.status===409)return setRatingStatus('Обнови страницу и проверь срок голосования');
     if(!response.ok)throw Error();
     showScore((await response.json()).scores[currentId]);
-    select.value='';select.dispatchEvent(new Event('refresh'));
+    select.value=clubMember();select.dispatchEvent(new Event('refresh'));
     currentStarRating=0;
     updateStarDisplay();
     setRatingStatus(remove?'Оценка удалена':scoresURL==='/api/club-scores'?'Оценка сохранена на этом компьютере':'Оценка сохранена',true);

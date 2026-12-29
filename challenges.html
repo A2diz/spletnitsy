@@ -31,7 +31,11 @@
 <main>
 <h1 class="page-title">Челленджи</h1>
 <nav id="years" aria-label="Год челленджей"></nav>
-<nav id="challenges" aria-label="Выбери челлендж"></nav>
+<nav class="library-nav" id="challenges" aria-label="Выбери челлендж"></nav>
+<div id="challengeContent"></div>
+</main>
+<template id="challengeTemplate">
+<div class="challenge-page">
 <div id="reading" hidden></div>
 <div class="controls">
  <div role="group" aria-label="Разделы челленджа" id="views">
@@ -44,9 +48,8 @@
 <div id="intro"></div>
 <p role="status" id="status"></p>
 <section id="grid" aria-label="Бинго"></section>
-</main>
 <dialog id="panel" aria-labelledby="heading">
- <button id="close" aria-label="Закрыть">×</button>
+ <button class="dialog-close" id="close" aria-label="Закрыть">×</button>
  <div class="dialog-scroll">
  <h2 id="heading"></h2>
  <div id="savedBook" hidden></div>
@@ -67,6 +70,8 @@
  </form>
  </div>
 </dialog>
+</div>
+</template>
 <footer>
   <div class="footer-brand">
     <span>Книжный клуб</span>

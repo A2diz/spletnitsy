@@ -5,7 +5,7 @@ function meetingRow(entry) {
   const rating = entry.rating ?? null;
   const score = rating == null ? '—' : Number(rating).toLocaleString('ru-RU', {maximumFractionDigits:2});
   const date = entry.date.replace(/ \d{4}$/, '');
-  const number=entry.meeting_number==null ? '' : `<span class="archive-number"${entry.number_estimated?' title="Номер рассчитан по месяцам встреч"':''}>№ ${entry.meeting_number}</span>`;
+  const number=entry.meeting_number==null ? '' : `<span class="archive-number"${entry.number_estimated?' data-tip="Номер рассчитан по месяцам встреч"':''}>№ ${entry.meeting_number}</span>`;
   return `<li class="archive-row">
     <span class="archive-date">${number}${escapeHtml(date)}</span>
     <div><strong>${escapeHtml(entry.title)}</strong><span class="archive-author">${escapeHtml(entry.author)}</span></div>

@@ -10,6 +10,14 @@ function navItem(parent,year,tab,label,active){
  const a=document.createElement('a');
  a.href='?year='+year+'&tab='+tab;
  a.textContent=label;
+ if(parent==='challenges'){
+  const paths={
+   counter:'M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z',
+   bingo:'M4 4h16v16H4zM4 12h16M12 4v16M6 8l1 1 3-3',
+   alphabet:'M3 18 8 6l5 12M5 14h6m10 4V6h-3a3 3 0 0 0 0 6h3m-3 0-4 6'
+  };
+  if(paths[tab])a.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[tab]+'"/></svg>')
+ }
  if(active)a.setAttribute('aria-current','page');
  document.getElementById(parent).append(a)
 }
@@ -17,19 +25,89 @@ for(const [year,tabs] of Object.entries(seasons)){
  navItem('years',year,tabs.includes(challengeTab)?challengeTab:tabs[0],year,year===challengeYear)
 }
 for(const tab of available)navItem('challenges',challengeYear,tab,labels[tab],tab===challengeTab);
-if(challengeTab==='bingo')document.querySelector('#editor small').remove();
-if(challengeTab==='alphabet'){
- document.body.classList.add('alphabet');
- document.querySelector('#taskFilter').remove();
- document.querySelector('[data-view=tasks]').textContent='Буквы';
- document.querySelector('#grid').setAttribute('aria-label','От А до Я');
- document.querySelector('#book').required=true;
- document.querySelector('#editor small').textContent='Одна книга на букву для всего клуба. После сохранения изменить запись нельзя'
+function setupChallenges(){
+ const nav=document.getElementById('challenges'),host=document.getElementById('challengeContent');
+ const pages=new Map();
+ let active;
+ function switchTo(tab,query){
+  if(active===tab){
+   pages.get(tab).restore?.(query);
+   return
+  }
+  const previous=pages.get(active);
+  if(previous){
+   previous.scroll=window.scrollY;
+   previous.root.querySelector('dialog[open]')?.close()
+  }
+  active=tab;
+  document.body.classList.toggle('alphabet',tab==='alphabet');
+  for(const a of nav.children){
+   if(new URL(a.href).searchParams.get('tab')===tab)a.setAttribute('aria-current','page');
+   else a.removeAttribute('aria-current')
+  }
+  let page=pages.get(tab);
+  if(!page){
+   const root=document.getElementById('challengeTemplate').content.firstElementChild.cloneNode(true);
+   page={root,query};
+   pages.set(tab,page);
+   host.replaceChildren(root);
+   const $=s=>root.querySelector(s);
+   if(tab==='bingo')$('#editor small').remove();
+   if(tab==='alphabet'){
+    $('#taskFilter').remove();
+    $('[data-view=tasks]').textContent='Буквы';
+    $('#grid').setAttribute('aria-label','От А до Я');
+    $('#book').required=true;
+    $('#editor small').textContent='Одна книга на букву для всего клуба. После сохранения изменить запись нельзя'
+   }
+   const init=['counter','secret'].includes(tab)?startReading:startChallenge;
+   init(root,tab,query,page).catch(error=>{
+    console.error(error);
+    $('#status').textContent='Не удалось загрузить данные. Обнови страницу'
+   });
+   if(typeof enhanceSelect==='function'){
+    root.querySelectorAll('select').forEach((select,i)=>enhanceSelect(select,tab+'-'+i));
+    new MutationObserver(updateClubForms).observe($('#who'),{childList:true})
+   }
+  }else{
+   host.replaceChildren(page.root);
+   page.restore?.(query);
+   page.resume?.()
+  }
+  page.query=query;
+  updateClubForms();
+  if(previous){
+   const stickyTop=parseFloat(getComputedStyle(nav).top)||0;
+   const start=host.offsetTop-nav.offsetHeight-parseFloat(getComputedStyle(nav).marginBottom||0)-stickyTop;
+   const top=page.scroll??Math.min(previous.scroll,start);
+   window.scrollTo({top:Math.max(0,top),behavior:'instant'});
+   if(host.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    host.animate([{opacity:.4,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:190,easing:'ease-out'})
+  }
+ }
+ function navigate(){
+  const query=new URLSearchParams(location.search);
+  const tab=available.includes(query.get('tab'))?query.get('tab'):available[0];
+  switchTo(tab,query)
+ }
+ nav.addEventListener('click',event=>{
+  const a=event.target.closest('a');
+  if(!a||event.defaultPrevented||event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  const url=new URL(a.href),tab=url.searchParams.get('tab');
+  if(tab===active)return;
+  const prior=pages.get(tab);
+  if(prior)url.search=prior.query.toString();
+  url.searchParams.set('tab',tab);
+  history.pushState(null,'',url);
+  navigate()
+ });
+ window.addEventListener('popstate',navigate);
+ navigate()
 }
-if(['counter','secret'].includes(challengeTab))startReading().catch(contentError);
-async function startReading(){
- const $=s=>document.querySelector(s);
- const secret=challengeTab==='secret';
+async function startReading(scope,tab,query,page){
+ const $=s=>scope.querySelector(s);
+ const secret=tab==='secret';
  const root=$('#reading'),dialog=$('#panel'),form=$('#editor'),pass=$('#pass'),who=$('#who'),error=$('#error');
  $('.controls').remove();$('#grid').remove();$('#intro').remove();
 
@@ -43,7 +121,7 @@ async function startReading(){
  const stamp=(index)=>'<svg aria-hidden="true" viewBox="0 0 100 100">'+(index===1?headphones:art[index])+'</svg>';
  let state,selected,receipt,posting=false;
  async function request(body){
-  const res=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+  const res=await clubFetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
   const data=await res.json();
   if(!res.ok)throw Error(data.error||'Обнови страницу');
   return data
@@ -127,34 +205,32 @@ async function startReading(){
   finally{posting=false;$('#save').disabled=false}
  };
  state=await request();
- if(state.pending){
-
-  if(secret){
-   root.innerHTML='<section class="mission opening">'+stamp(8)+'<div><small>Старт 1 января 2027 года · 00:00 по Омску</small><h2>Первое задание пока в секрете</h2><p>Каждый месяц здесь будет открываться новое задание для клуба</p></div></section>'+instructions;
-  }else{
-
-   selected=0;
-   draw()
-  }
-  const launch=Date.parse('2027-01-01T00:00:00+06:00');
-  const check=async()=>{
-   try{if(!(await request()).pending){location.reload();return}}catch{}
-   setTimeout(check,60000)
-  };
-  setTimeout(check,Math.max(1000,Math.min(launch-Date.now()+1000,2147483647)));
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()>=launch)location.reload()});
-  return
+ function display(){
+  selected=Math.max(0,state.months.length-1);
+  if(secret&&state.pending){
+   root.innerHTML='<section class="mission opening">'+stamp(8)+'<div><small>Старт 1 января 2027 года · 00:00 по Омску</small><h2>Первое задание пока в секрете</h2></div></section>';
+  }else draw()
  }
- selected=state.months.length-1;draw();
+ display();
+ if(scope.isConnected)revealSections('#reading .ledger, .prizes, .year-ledger');
  async function refresh(){
-  if(posting||document.hidden)return;
+  if(posting||document.hidden||!scope.isConnected)return;
   const before=state;
   try{
    const next=await request();
    if(posting||before!==state)return;
-   if(next.today!==state.today){location.reload();return}
-   if(JSON.stringify(state)!==JSON.stringify(next)){state=next;draw()}
+   if(JSON.stringify(state)!==JSON.stringify(next)){
+    state=next;
+    if(next.today!==before.today||before.pending!==next.pending)display();
+    else draw()
+   }
   }catch{}
+ }
+ page.resume=refresh;
+ if(state.pending){
+  const launch=Date.parse(challengeYear+'-01-01T00:00:00+06:00');
+  const delay=launch-Date.now()+1000;
+  if(delay>0&&delay<2147483647)setTimeout(refresh,delay)
  }
  document.addEventListener('visibilitychange',refresh);
  setInterval(refresh,60000)

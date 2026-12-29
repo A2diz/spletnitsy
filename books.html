@@ -75,24 +75,29 @@
           </div>
         </form>
         <p id="ratingStatus" role="status">Загружаем оценки…</p>
+        <div class="discussion-actions">
+          <button type="button" class="btn-primary" id="askQuestion" aria-haspopup="dialog" disabled>Оставить вопрос</button>
+          <a class="btn-ghost" href="books.html?tab=questions#library">Посмотреть вопросы</a>
+          <span role="status" id="questionStatus"></span>
+        </div>
       </section>
       <div class="editions" role="group" aria-label="Обложки разных изданий">
         <div class="cover-fan"></div>
 
       </div>
     </div>
-    <div class="book-copy"><div id="currentFacts"></div><div class="book-blurb"></div><div id="currentSongs"></div><div id="currentQuotes"></div><div id="currentScreen"></div></div>
+    <div class="book-copy"><div id="currentFacts"></div><div class="book-blurb"></div><div id="currentQuotes"></div><div id="currentSongs"></div><div class="book-casting"></div><div id="currentScreen"></div></div>
 
   </div>
   <dialog id="bookDialog" aria-labelledby="detailTitle">
     <div class="dialog-scroll">
-    <button class="detail-close" type="button" aria-label="Закрыть карточку">×</button>
+    <button class="dialog-close detail-close" type="button" aria-label="Закрыть карточку">×</button>
     <div id="detailBody"></div>
     </div>
   </dialog>
   <dialog id="seriesDialog" aria-labelledby="seriesTitle">
     <div class="dialog-scroll">
-    <button class="detail-close" type="button" aria-label="Закрыть серию">×</button>
+    <button class="dialog-close detail-close" type="button" aria-label="Закрыть серию">×</button>
     <div class="series-body">
       <div class="detail-kicker">✦ &nbsp; Книги серии &nbsp; ✦</div>
       <h2 id="seriesTitle"></h2>
@@ -102,32 +107,43 @@
     </div>
   </dialog>
   <dialog id="coverViewer" aria-label="Обложка крупным планом">
-    <button type="button" aria-label="Закрыть обложку">×</button>
+    <button class="dialog-close" type="button" aria-label="Закрыть обложку">×</button>
     <img alt="">
   </dialog>
-  <div class="books-content-wrap">
-  <h2 class="section-title" style="font-size:2rem">Прочитали · <span id="bookCount"></span></h2>
-  <div class="books-filters" id="booksFilters">
-   <div role="group" aria-label="Подборки">
-    <button class="filter-btn" data-filter="high">Наш топ</button>
-    <button class="filter-btn" data-filter="low">Не зашло</button>
-    <button class="filter-btn" data-filter="extra">Между встречами</button>
-   </div>
-   <div role="group" aria-label="Годы и весь каталог">
-    <button class="filter-btn" data-filter="2026">2026</button>
-    <button class="filter-btn" data-filter="2025">2025</button>
-    <button class="filter-btn" data-filter="2024">2024</button>
-    <button class="filter-btn" data-filter="2023">2023</button>
-    <button class="filter-btn active" data-filter="all">Все</button>
-   </div>
+  <div class="books-content-wrap" id="library">
+  <nav class="library-nav" aria-label="Книги и обсуждения">
+    <a href="books.html#library" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Книги</a>
+    <a href="books.html?tab=quotes#library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5C5 6 3 10 3 15v3h7v-7H7q0-2 3-3zM21 5c-5 1-7 5-7 10v3h7v-7h-3q0-2 3-3z"/></svg>Цитаты</a>
+    <a href="books.html?tab=songs#library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg>Песни</a>
+    <a href="books.html?tab=questions#library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a9 9 0 0 1-12 8.5L4 21l1-4.5A9 9 0 1 1 21 11Z"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2Q12 12 12 13m0 3h.01"/></svg>Вопросы</a>
+    <a href="books.html?tab=casting#library"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="10" r="3"/><path d="M6 20q1-6 6-6t6 6"/></svg>Кастинг</a>
+  </nav>
+  <section class="quote-library" hidden>
+   <div class="collection-heading"><h2 class="library-title" id="collectionTitle"></h2></div>
+   <div class="quote-filters" hidden>
+  <label>Год встречи<select id="quoteYear"></select></label>
+  <label>Книга<select id="quoteBook"></select></label>
+ </div>
+ <div id="quoteShelf" aria-live="polite">Собираем цитаты…</div>
+</section>
+  <div id="catalogPanel">
+  <h2 class="library-title">Прочитали · <span id="bookCount"></span></h2>
+  <div class="quote-filters" id="booksFilters">
+    <label>Год встречи<select id="catalogYear"><option value="all">Все годы</option></select></label>
+    <label>Подборка<select id="catalogGroup">
+      <option value="all">Все книги</option>
+      <option value="high">Наш топ</option>
+      <option value="low">Не зашло</option>
+      <option value="extra">Между встречами</option>
+    </select></label>
   </div>
-
   <section class="side-shelf" hidden aria-labelledby="sideTitle">
     <h2 id="sideTitle" class="section-title">Между встречами</h2>
     <p>Здесь собираем книги, которые читаем небольшими компаниями</p>
     <div class="side-row"></div>
   </section>
   <div class="books-grid" id="booksGrid"></div>
+  </div>
   </div>
 </section>
 <footer>
@@ -146,40 +162,47 @@
 let books = [];
 
 document.getElementById('averageStar').innerHTML=ratingStar();
-document.querySelector('[data-filter="high"]').insertAdjacentHTML('afterbegin',ratingStar());
-let currentFilter='all';
+const catalogYear=new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Asia/Omsk'}).format(new Date());
+const yearPicker=document.getElementById('catalogYear');
+const groupPicker=document.getElementById('catalogGroup');
+function restoreCatalog(){
+  const params=new URLSearchParams(location.search);
+  const filter=params.get('filter')||catalogYear;
+  groupPicker.value=['high','low','extra'].includes(filter)?filter:'all';
+  yearPicker.value=groupPicker.value==='all'?filter:params.get('period')||'all';
+  if(yearPicker.selectedIndex<0)yearPicker.value=catalogYear;
+  yearPicker.disabled=groupPicker.value==='extra';
+  for(const picker of [yearPicker,groupPicker])picker.dispatchEvent(new Event('refresh'));
+}
 
 function getBookRating(b) {
   return b.rating ?? null;
 }
 
-function getFilteredBooks() {
-  if (currentFilter === 'high') return books.filter(b => {
-    const rating = getBookRating(b);
-    return rating !== null && rating !== undefined && rating >= 9;
-  });
-  if (currentFilter === 'low') return books.filter(b => {
-    const rating = getBookRating(b);
-    return rating !== null && rating !== undefined && rating <= 3;
-  });
-  if (/^\d{4}$/.test(currentFilter)) return books.filter(b => b.year == currentFilter);
-  return books;
-}
+revealSections('.book-feature, #booksGrid, .side-shelf');
 
-function renderBooks(filter) {
-  if(filter!==undefined)currentFilter=filter;
-  const extra=currentFilter==='extra';
+function renderBooks(){
+  const group=groupPicker.value,year=yearPicker.value;
+  const extra=group==='extra';
+  const grid=document.getElementById('booksGrid');
   document.querySelector('.side-shelf').hidden=!extra;
-  document.getElementById('booksGrid').hidden=extra;
-  document.querySelectorAll('[data-filter]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.filter===currentFilter)));
+  grid.hidden=extra;
   if(extra)return;
-  const filtered=getFilteredBooks();
-  const grid = document.getElementById('booksGrid');
+  const filtered=books.filter(b=>{
+    if(year!=='all'&&String(b.year)!==year)return false;
+    const score=getBookRating(b);
+    if(group==='high')return score!=null&&score>=9;
+    if(group==='low')return score!=null&&score<=3;
+    return true
+  });
   const fingerprint=JSON.stringify(filtered.map(b=>[b,getBookRating(b)]));
   if (grid.renderedPage===fingerprint) return;
   grid.renderedPage=fingerprint;
-  const savedScroll = window.scrollY;
-  grid.style.minHeight = grid.offsetHeight + 'px';
+
+  if(!filtered.length){
+    grid.textContent=group==='all'?'В этом году пока нет обсуждённых книг':'Нет книг по выбранным фильтрам';
+    return;
+  }
   grid.innerHTML = filtered.map(b => {
     const displayRating=getBookRating(b);
     return `
@@ -195,44 +218,54 @@ function renderBooks(filter) {
       </span>
     </button>`;
   }).join('');
-  requestAnimationFrame(() => {
-    grid.style.minHeight = '';
-    window.scrollTo({ top: savedScroll, behavior: 'instant' });
-  });
+
 
 }
 
 window.setCatalog = rows => {
   books = rows;
+  const years=[...new Set([catalogYear,...rows.map(b=>String(b.year))])].sort().reverse();
+  if(yearPicker.dataset.years!==years.join(',')){
+    yearPicker.dataset.years=years.join(',');
+    yearPicker.replaceChildren(new Option('Все годы','all'),...years.map(year=>new Option(year,year)));
+    restoreCatalog()
+  }
   document.getElementById('bookCount').textContent=books.length;
 };
 
-document.querySelectorAll('.filter-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderBooks(btn.getAttribute('data-filter'));
-  });
-});
+function applyCatalog(){
+  const group=groupPicker.value;
+  yearPicker.disabled=group==='extra';
+  for(const picker of [yearPicker,groupPicker])picker.dispatchEvent(new Event('refresh'));
+  rememberView({filter:group==='all'?yearPicker.value:group,period:group!=='all'&&yearPicker.value!=='all'?yearPicker.value:null});
+  renderBooks();
+  revealLibraryPanel(document.querySelector(group==='extra'?'.side-shelf':'#booksGrid'))
+}
+yearPicker.onchange=applyCatalog;
+groupPicker.onchange=()=>{
+  if(groupPicker.value==='extra')yearPicker.value='all';
+  applyCatalog()
+};
+
 
 const bookDialog = document.getElementById('bookDialog');
 const serviceTemplate = document.querySelector('.book-services').cloneNode(true);
 const outsideBooks=[
- {author:'Фредрик Бакман',country:'Швеция',period:'Декабрь 2026 — январь 2027',series:'Медвежий угол',genre:'Социальная проза · Спортивная драма',volumes:[
+ {ids:["bear","us","winners"],author:'Фредрик Бакман',country:'Швеция',period:'Декабрь 2026 — январь 2027',series:'Медвежий угол',genre:'Социальная проза · Спортивная драма',volumes:[
   ['Медвежий угол','Björnstad','bear.webp','В Бьорнстаде, маленьком городе на севере Швеции, все надежды возлагают на юниорскую хоккейную команду. Победа может вернуть городу работу и будущее. Но после одной вечеринки жителям придётся решить, чем они готовы пожертвовать ради этой мечты'],
   ['Мы против вас','Vi mot er','us.jpg','Хоккейный клуб Бьорнстада на грани закрытия, а лучших игроков переманивает команда соседнего Хеда. Пока взрослые делят деньги и влияние, подростки по обе стороны ледовой площадки пытаются сохранить дружбу'],
   ['После бури','Vinnarna','70403284.jpg','Сильная буря отрезает два соседних города от мира. В Бьорнстад возвращаются те, кто однажды уехал навсегда. Их пути пересекутся с дорогой мальчика, которого весь город привык не замечать']
  ]},
- {author:'Альбер Камю',country:'Франция',period:'Март 2026',genre:'Философская проза · Классика',volumes:[
+ {ids:["stranger"],author:'Альбер Камю',country:'Франция',period:'Март 2026',genre:'Философская проза · Классика',volumes:[
   ['Посторонний','L’Étranger · 1942','9739559.jpg','Мерсо живёт в Алжире, ходит на работу, встречается с Мари и любит купаться в море. О смерти матери он рассказывает так же буднично, как о жаре или поездке в автобусе. После выстрела на пляже эта сдержанность обернётся против него','На суде свидетели вспоминают, пил ли Мерсо кофе у гроба матери и почему не плакал. Что именно ему не могут простить — преступление или отказ изображать чувства, которых от него ждут?']
  ]},
- {author:'Ребекка Яррос',country:'США',series:'Эмпирей',genre:'Фэнтези · Драконы · Военная академия',volumes:[
+ {ids:["wing","iron","onyx","threshing"],author:'Ребекка Яррос',country:'США',series:'Эмпирей',genre:'Фэнтези · Драконы · Военная академия',volumes:[
   ['Четвёртое крыло','Fourth Wing','69747151.jpg','Вайолет Сорренгейл готовилась стать писцом. Теперь ей предстоит пройти по узкому парапету над пропастью, чтобы попасть в квадрант всадников. Даже если она переживёт отбор, последнее слово всё равно останется за драконом'],
   ['Железное пламя','Iron Flame','70595056.jpg','На втором курсе в Басгиате у Вайолет появляется противник, который знает её слабые места. Чтобы понять, что скрывает командование, ей придётся вернуться к тому, что она умеет лучше всего, — искать ответы в старых записях'],
   ['Ониксовый шторм','Onyx Storm','72136138.jpg','Вайолет отправляется за пределы привычных границ в поисках союзников. Впереди незнакомые земли, переговоры и вопрос, от которого зависит судьба её близких. Кому можно открыть правду?'],
   ['День молотьбы','Threshing Day','threshing-day.jpg','Для каждого кадета день встречи с драконами проходит по-своему. Как выбирает всадника дракон и что остаётся за пределами рассказа Вайолет? В этом дополнении к «Эмпирею» слово получают Имоджен, Слоун, Гаррик и другие знакомые по циклу герои']
  ]},
- {author:'Пенн Коул',country:'США',series:'Вечное пламя',genre:'Романтическое фэнтези · Магия · Тайны семьи',volumes:[
+ {ids:["spark","glow","heat","burn"],author:'Пенн Коул',country:'США',series:'Вечное пламя',genre:'Романтическое фэнтези · Магия · Тайны семьи',volumes:[
   ['Искра вечного пламени','Spark of the Everflame','73007382.jpg','Целительница Дием привыкла спасать людей в мире, где власть принадлежит бессмертным Потомкам богов. Исчезновение матери открывает ей дорогу во дворец. Именно там, среди тех, кого её учили бояться, она надеется найти первые улики'],
   ['Сияние вечного пламени','Glow of the Everflame','73816573.jpg','Дием оказывается в центре борьбы за власть. Старые друзья ждут от неё верности, новые союзники требуют доказательств, а человек, которому она всё больше доверяет, принадлежит к враждебному лагерю'],
   ['Жар вечного пламени','Heat of the Everflame','heat.avif','Дорога ведёт Дием через чужие королевства. По мере того как открываются тайны её семьи, становится всё труднее отделить тех, кто хочет ей помочь, от тех, кому нужна её сила'],
@@ -275,9 +308,11 @@ function outsideDetails(book){
  top.append(covers,head);
  const facts=outsideElement('div','club-result outside-facts',book.genre);
  const description=outsideElement('div','outside-description');description.setAttribute('aria-live','polite');
- const selector=outsideElement('div','volume-picks');
+ const cast=outsideElement('div','book-casting');
+ const selector=outsideElement('div','volume-picks'),marks=outsideElement('div','outside-marks');
  function choose(index){
   const volume=book.volumes[index];
+  bookExtras.readers(marks,{book_id:'side-'+book.ids[index],title:volume[0]},cast);
   const [live,pine]=outsideLinks[volume[0]];
   const liveLink=services.querySelector('[data-tip="LiveLib"]');
   liveLink.hidden=!live;
@@ -290,7 +325,7 @@ function outsideDetails(book){
   description.replaceChildren(...volume.slice(3).map(p=>outsideElement('p','',p)));
   Array.from(selector.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
  }
- body.replaceChildren(top,facts,description);
+ body.replaceChildren(top,marks,facts,description,cast);
  if(book.series){
   body.append(outsideElement('h3','volumes-heading','Книги серии'),selector);
   book.volumes.forEach((v,i)=>{
@@ -341,7 +376,7 @@ function screenCredits(book) {
 function bookFacts(b) {
   const pagesIcon='<path fill="#ffe1a3" d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/><path d="m5 9 4 1m6 0 4-1M5 13l4 1m6 0 4-1" stroke-width="1.1"/>';
   const audioIcon='<path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" fill="#f99ab7" width="5" height="9" rx="2"/><rect x="16" y="12" fill="#f99ab7" width="5" height="9" rx="2"/>';
-  const metric=(icon,label,value)=>`<span title="${escapeHtml(label)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" role="img" aria-label="${escapeHtml(label)}">${icon}</svg>${value}</span>`;
+  const metric=(icon,label,value)=>`<span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" role="img" aria-label="${escapeHtml(label)}">${icon}</svg>${value}</span>`;
   const info=[];
   if(b.print_pages) info.push(metric(pagesIcon,'Объём',b.print_pages+' стр.'));
   if(b.audio_minutes){
@@ -368,6 +403,7 @@ function originalName(b) {
 function bookYear(b) {return b.publication_year ? ' ('+b.publication_year+')' : ''}
 window.showBookFacts=b=>{
   mountSongs(document.getElementById('currentSongs'),b);
+  bookExtras.questions(b);
   bookExtras.quotes(document.getElementById('currentQuotes'),b);
   document.getElementById('currentYear').textContent=bookYear(b);
   document.getElementById('currentOriginal').textContent=originalName(b);
@@ -393,12 +429,12 @@ document.getElementById('booksGrid').addEventListener('click',event=>{
       </div>
     </div>
     <div class="club-result">
-      <span class="meeting-caption"${b.number_estimated?' title="Номер рассчитан по месяцам встреч"':''}>${escapeHtml(discussion(b))}</span>
-      <span class="club-score" title="Оценка клуба">${ratingStar()}<b>${rating==null?'—':Number(rating).toLocaleString('ru-RU',{maximumFractionDigits:2})}</b> / 10</span>
+      <span class="meeting-caption"${b.number_estimated?' data-tip="Номер рассчитан по месяцам встреч"':''}>${escapeHtml(discussion(b))}</span>
+      <span class="club-score" data-tip="Оценка клуба" tabindex="0">${ratingStar()}<b>${rating==null?'—':Number(rating).toLocaleString('ru-RU',{maximumFractionDigits:2})}</b> / 10</span>
     </div>
     ${bookFacts(b)}
     ${(b.description||'').split('\n\n').filter(Boolean).map(p=>'<p>'+escapeHtml(p.trimEnd().replace(/([^.])\.$/,'$1'))+'</p>').join('')}
-    <div class="detail-songs"></div><div class="detail-quotes"></div>${screenCredits(b)}`;
+    <div class="detail-quotes"></div><div class="detail-songs"></div><div class="book-casting"></div>${screenCredits(b)}`;
   body.querySelector('.club-score').setAttribute('aria-label',rating==null?'Оценки клуба пока нет':'Оценка клуба '+rating+' из 10');
   const covers=body.querySelector('.detail-covers');
   if (!b.covers?.length) covers.remove();
@@ -493,10 +529,11 @@ coverViewer.onclick = event => {
 </script>
 <dialog id="songDialog" aria-labelledby="songHeading">
  <div class="dialog-scroll">
-  <button class="detail-close" type="button" aria-label="Закрыть форму песни">×</button>
+  <button class="dialog-close detail-close" type="button" aria-label="Закрыть форму песни">×</button>
   <h2 id="songHeading">Добавить песню</h2>
   <div id="songBook"></div>
   <form id="songForm" autocomplete="off">
+   <label hidden>Книга<select required disabled id="songChoice"></select></label>
    <label>Название песни<input name="title" maxlength="160" required></label>
    <label>Исполнитель<input name="artist" maxlength="120" required></label>
    <label>Ссылка на трек<input type="url" name="url" maxlength="2048" placeholder="https://" required aria-describedby="songHelp"></label>
@@ -512,6 +549,7 @@ coverViewer.onclick = event => {
 </dialog>
 <script src="songs.js"></script>
 <script src="extras.js"></script>
+<script src="quotes.js"></script>
 <script src="club.js"></script>
 </body>
 </html>

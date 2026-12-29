@@ -1,3 +1,4 @@
+import session from '../../lib/session.cjs';
 import pg from 'pg';
 import {getStore} from '@netlify/blobs';
 import bingo from '../../lib/bingo-store.cjs';
@@ -18,7 +19,7 @@ export default async function handler(request,context){
   if(url.origin!==site||process.env.SITE_NAME!=='bkspletnitsy')throw Error();
   const challenge=challenges.find(c=>c.challenge_id===url.searchParams.get('challenge'));
   const store=getStore({name:'club-bingo',consistency:'strong'});
-  const authenticate=auth.forRequest(context.ip,pg.Pool);
+  const authenticate=session.withSession(auth.forRequest(context.ip,pg.Pool),headers,process.env.RATING_AUTH_PEPPER);
   const [status,data]=await bingo.handle({request,store,authenticate,challenge,tasks,members});
   return Response.json(data,{status,headers});
  }catch{return Response.json({error:'Бинго временно недоступно'},{status:503,headers})}

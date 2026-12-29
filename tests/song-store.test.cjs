@@ -31,3 +31,21 @@ test('Song permissions, persistence, duplicate protection and concurrent submiss
  assert.equal((await call(song(0),1))[0],200);
  assert.ok(!fs.readFileSync(path.join(dir,'songs-0.json'),'utf8').includes('"password"'));
 });
+
+test('Song archive contains only public songs for visible books with tracks',async()=>{
+ const data={songs:[{title:'Track',artist:'Artist',member_id:'private-id',url:'https://music.yandex.ru/track/1'}]};
+ const store={
+  list:async({prefix})=>({blobs:['current','hidden','empty','past'].map(id=>({key:prefix+id}))}),
+  getWithMetadata:async key=>({data:key==='songs-empty'?{songs:[]}:data})
+ };
+ const books=['current','hidden','empty','past','missing'].map(book_id=>({book_id,status:book_id==='current'?'current':'discussed',hidden_from_catalog:book_id==='hidden'}));
+ const members=[{member_id:'private-id',display_name:'Test'}];
+ const [status,{groups}]=await require('../lib/song-store.cjs').handle({
+  request:new Request('https://example.test/?songs=all'),store,books,members
+ });
+ assert.equal(status,200);
+ assert.deepEqual(groups.map(g=>g.id),['current','past']);
+ assert.equal(groups[0].songs[0].name,'Test');
+ assert.equal(groups[0].songs[0].service,'Яндекс Музыка');
+ assert.ok(!JSON.stringify(groups).includes('private-id'))
+});

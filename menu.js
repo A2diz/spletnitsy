@@ -48,7 +48,7 @@ document.addEventListener('click',event=>{
   panel.innerHTML = `
     <div class="dialog-scroll"><div class="join-head">
       <h2 id="joinTitle">Вступить в <em>клуб</em></h2>
-      <button type="button" aria-label="Закрыть заявку" autofocus>×</button>
+      <button class="dialog-close" type="button" aria-label="Закрыть заявку" autofocus>×</button>
     </div>
     <p>Расскажи, что любишь читать, и оставь контакт. Мы напишем тебе о ближайшей встрече</p>
     <form id="joinForm">
@@ -173,7 +173,7 @@ function enhanceSelect(select, index) {
   function refresh(){
     close();
     button.disabled = select.disabled;
-    caption.textContent = select.selectedOptions[0]?.textContent || '';
+    caption.textContent = select.options[select.selectedIndex]?.textContent || '';
     button.setAttribute('aria-label',title + ', ' + caption.textContent);
     if (select.validity.valid) button.removeAttribute('aria-invalid');
   }
@@ -184,7 +184,9 @@ function enhanceSelect(select, index) {
     list.querySelector('.highlight')?.classList.remove('highlight');
     item.classList.add('highlight');
     button.setAttribute('aria-activedescendant',item.id);
-    item.scrollIntoView({block:'nearest'});
+    const rect=item.getBoundingClientRect(),bounds=list.getBoundingClientRect();
+    if(rect.top<bounds.top)list.scrollTop+=rect.top-bounds.top;
+    else if(rect.bottom>bounds.bottom)list.scrollTop+=rect.bottom-bounds.bottom;
   }
   function open(){
     list.replaceChildren();
@@ -263,9 +265,11 @@ document.querySelectorAll('select').forEach(enhanceSelect);
  const tip=document.createElement('div');
  tip.className='club-tip';
  tip.setAttribute('role','tooltip');
+ tip.id='clubTip';
  let anchor,timer;
  function hide(){
   clearTimeout(timer);
+  if(anchor?.getAttribute('aria-describedby')===tip.id)anchor.removeAttribute('aria-describedby');
   tip.remove();anchor=null
  }
  function show(el){
@@ -277,21 +281,22 @@ document.querySelectorAll('select').forEach(enhanceSelect);
     const key=document.createElement('span');
     key.textContent=name;tip.append(key)
    }
-  }else tip.textContent=el.dataset.tip;
+  }else tip.textContent=el.dataset.tip||el.getAttribute('aria-label');
+  if(!el.hasAttribute('aria-describedby')&&!el.hasAttribute('aria-label'))el.setAttribute('aria-describedby',tip.id);
   (el.closest('dialog')||document.body).append(tip);
   const box=el.getBoundingClientRect();
   const x=box.left+(box.width-tip.offsetWidth)/2;
   tip.style.left=Math.max(8,Math.min(x,document.documentElement.clientWidth-tip.offsetWidth-8))+'px';
   const above=box.top-tip.offsetHeight-9;
-  tip.style.top=(above>6?above:box.bottom+9)+'px'
+  tip.style.top=Math.max(8,Math.min(innerHeight-tip.offsetHeight-8,above>8?above:box.bottom+9))+'px'
  }
- const target=e=>e.target.closest('[data-tip]');
+ const target=e=>e.target.closest('[data-tip], #starsInput button[aria-label], #album button[aria-label]');
  document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')show(target(e))});
  document.addEventListener('pointerout',e=>{
   if(e.pointerType==='mouse'&&anchor&&!anchor.contains(e.relatedTarget))hide()
  });
  document.addEventListener('focusin',e=>{
-  if(e.target.matches(':focus-visible'))show(target(e)||e.target.querySelector('[data-tip]'))
+  if(e.target.matches(':focus-visible'))show(target(e)||e.target.querySelector('.music-service[data-tip],.vote-scale[data-tip]'))
  });
  document.addEventListener('focusout',hide);
  document.addEventListener('pointerdown',e=>{
