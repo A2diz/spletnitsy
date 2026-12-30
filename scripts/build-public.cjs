@@ -19,7 +19,7 @@ function build(out){
    if(info.isDirectory()){
      fs.mkdirSync(dst);
      for(const name of fs.readdirSync(src))copy(path.join(rel,name));
-   }else if(!rel.startsWith('images/')||/\.(?:png|jpe?g|woff2|webp|avif)$/i.test(rel))fs.copyFileSync(src,dst);
+   }else if(!rel.startsWith('images/')||/\.(?:gif|png|jpe?g|woff2|webp|avif)$/i.test(rel))fs.copyFileSync(src,dst);
  }
  for(const name of ['index.html','quotes.js','books.html','history.html','challenges.html','reading.js','reading.css','bingo.html','stats.html','stats.js','stats.css','alphabet.html','extras.js','songs.js','challenge.js','challenge.css','club.css','theme.css','club.js','menu.js','content.js','history.js','images'])copy(name);
  fs.mkdirSync(path.join(out,'_data'));

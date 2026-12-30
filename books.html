@@ -16,11 +16,14 @@
 
 <!-- NAV -->
 <nav class="club-nav" aria-label="Основное меню">
-  <a class="nav-logo" href="./">
-    <svg viewBox="0 0 42 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M21 32Q13 26 2 28V10Q12 9 21 16Q30 9 40 10V28Q29 26 21 32V16"/>
-      <path d="M21 11C19 9 14 6 16 3.5Q18 1 21 4.5Q24 1 26 3.5C28 6 23 9 21 11Z"/>
-    </svg>Сплетницы читают</a>
+  <a class="nav-logo" href="./" aria-label="Сплетницы читают">
+    <svg viewBox="0 0 36 32" aria-hidden="true" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 29Q11 25 2 26V10L6 10V7Q13 7 18 12Q23 7 30 7V10H34V26Q25 25 18 29Z"/>
+      <path fill="#fff9f3" d="M18 28Q13 23 6 22V7Q13 7 18 12Q23 7 30 7V22Q23 23 18 28ZM18 12V28"/>
+      <path d="M18 8C16 6.5 12 4 14 2Q16 0 18 2.8Q20 0 22 2C24 4 20 6.5 18 8Z" stroke-width="1.3"/>
+    </svg>
+    <span>Сплетницы <em>читают</em></span>
+  </a>
   <button class="nav-hamburger" id="navHamburger" aria-label="Меню" aria-expanded="false">
     <span></span><span></span><span></span>
   </button>
@@ -37,48 +40,66 @@
 </nav>
 <section class="books-section catalog" id="books">
   <h1 class="page-title">Наши <span>книги</span></h1>
-  <div class="section-tag">Сейчас читаем</div>
+  <div class="reading-head"><div class="section-tag">Сейчас читаем</div><span class="meeting-days" hidden>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--paper)" d="M7 4h16c0 8-6 9-6 12s6 4 6 12H7c0-8 6-9 6-12S7 12 7 4Z"/>
+          <path fill="var(--icon-pink)" stroke="none" d="M10 9h10l-5 6Zm-1 18 6-6 6 6Z"/>
+          <path d="M5 4h20M5 28h20M15 17v1"/><path fill="var(--icon-gold)" d="m26 9 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></svg>
+          <b></b><span></span>
+        </span></div>
   <div class="book-feature">
     <div class="book-heading">
-      <h2 class="section-title"><span id="currentBookTitle"></span><small id="currentYear"></small></h2>
-      <div id="currentOriginal" class="original-name"></div>
-      <p><span id="currentBookAuthor"></span><span id="currentCountry"></span></p>
-      <div id="currentDiscussion"></div>
-
-
-      <div class="book-services" role="group" aria-label="Страницы книги на других сайтах">
+      <div class="edition-title">
+        <h2 class="section-title"><span id="currentBookTitle"></span><small id="currentYear"></small></h2>
+        <div class="book-services" role="group" aria-label="Страницы книги на других сайтах">
         <a target="_blank" rel="noopener noreferrer" data-tip="LiveLib"><svg viewBox="0 0 32 32" role="img" aria-label="LiveLib"><circle cx="16" cy="16" r="14" fill="#bddff7"/><path d="M8 9q0-2 2-1l6 4 6-4q2-1 2 1v10l-8 5-8-5z" fill="#fffaf2"/></svg></a>
         <a target="_blank" rel="noopener noreferrer" data-tip="Bookpine"><svg viewBox="0 0 32 32" role="img" aria-label="Bookpine"><rect x="2" y="2" width="28" height="28" rx="8" fill="#bce6d6"/><g fill="#fffaf2"><rect x="8" y="8" width="3.5" height="16" rx="1.75"/><rect x="13" y="8" width="3.5" height="16" rx="1.75" transform="rotate(-9 15 16)"/><rect x="20" y="14" width="3.5" height="10" rx="1.75" transform="rotate(-30 22 19)"/></g></svg></a>
       </div>
+      </div>
+      <div id="currentOriginal" class="original-name"></div>
+      <p><span id="currentBookAuthor"></span><span id="currentCountry"></span></p>
+      <div class="meeting-line"><div id="currentDiscussion"></div></div>
     </div>
     <div class="book-visuals">
       <section id="ratingBlock" aria-label="Оценки книги">
         <div class="rating-summary">
           <span id="averageStar"></span>
-          <div>Средняя оценка<span id="voteCount"></span></div>
+          <div>Средняя оценка</div>
           <div class="club-score" aria-live="polite"><strong id="avgRating">—</strong> / 10</div>
           <div class="character-results" id="characterResults" hidden></div>
         </div>
+        <div class="book-vote-totals" id="currentTotals"></div>
+        <details id="prediction" open><summary><span>Мои ожидания</span><output for="expectationSlider">7 / 10</output><span class="public-expectations" id="currentForecast"></span></summary>
+          <div class="before-controls">
+            <input id="expectationSlider" type="range" min="0.5" max="10" step="0.01" value="7" aria-label="Ожидаемая оценка">
+          </div>
+          <div class="comparison" hidden></div>
+          <div role="status"></div>
+        </details>
         <form class="rate-form" id="bookRatingForm" hidden autocomplete="off">
-          <div class="rating-heading"><h3 id="rateTitle">Поставить оценку</h3><span class="rating-info" role="img" tabindex="0" aria-label="Сумерки не влияют на средний балл" data-tip="«Сумерки» не влияют на средний балл"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg></span><output id="selectedRating">— / 10</output></div>
-          <div id="starsInput" role="group" aria-labelledby="rateTitle"></div>
+          <div class="rating-heading"><h3 id="rateTitle">Поставить оценку</h3><span id="impressionMeter" role="img" aria-label="Личные впечатления"><i></i><i></i><i></i><i></i></span><output id="selectedRating">— / 10</output></div>
+          <div id="starsInput" role="group" aria-labelledby="rateTitle" aria-description="Левая половина звезды добавляет полбалла, правая — целый балл. Стрелки меняют оценку на полбалла"></div>
+          <div class="reading-preferences">
+          <div class="reading-state">
+            <label><input id="unfinished" type="checkbox"><span>Не дочитала</span></label>
+            <button type="button" id="unread" aria-pressed="false">Не прочитала</button>
+          </div>
+          <div class="reading-format" role="group" aria-label="Формат чтения по желанию">
+            <button type="button" value="print" aria-pressed="false" aria-label="Бумажная книга" data-tip="Бумажная книга"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Z" fill="#ffefcb"/><path d="M12 6v14m3-15v7l2-2 2 2V4" fill="var(--icon-pink)"/></svg></button>
+            <button type="button" value="ebook" aria-pressed="false" aria-label="Электронная книга" data-tip="Электронная книга"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3" fill="#c6e7dc"/><rect x="7" y="5" width="10" height="11" rx="1" fill="#fff"/><path d="M10 9h4m-4 3h2m0 7h.1"/></svg></button>
+            <button type="button" value="audio" aria-pressed="false" aria-label="Аудиокнига" data-tip="Аудиокнига"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v-3a9 9 0 1 1 18 0v3"/><g fill="#e1cff8"><rect x="2" y="12" width="6" height="9" rx="2.5"/><rect x="16" y="12" width="6" height="9" rx="2.5"/></g></svg></button>
+          </div>
+          </div>
+          <button type="button" id="bookVolume" hidden></button>
           <div id="characterPicker">
             <div id="characterChoices" role="group" aria-label="Выбери персонажа"></div>
           </div>
-          <div id="ratingActions">
-            <div class="rating-fields">
-              <button type="submit" id="submitRating">Сохранить</button>
-            </div>
-            <details class="rating-remove"><summary>Убрать мой выбор</summary>
-            <button id="deleteOwn" type="button">Звёзды</button>
-            <button id="deleteCharacter" type="button">Персонажа</button>
-            </details>
+          <div class="book-moods"></div>
+          <div id="ratingActions"><p id="ratingStatus" role="status"></p>
           </div>
         </form>
-        <p id="ratingStatus" role="status">Загружаем оценки…</p>
         <div class="discussion-actions">
           <button type="button" class="btn-primary" id="askQuestion" aria-haspopup="dialog" disabled>Оставить вопрос</button>
-          <a class="btn-ghost" href="books.html?tab=questions#library">Посмотреть вопросы</a>
+          <button type="button" class="btn-ghost" id="startDiscussion" aria-haspopup="dialog" disabled>Начать обсуждение</button>
           <span role="status" id="questionStatus"></span>
         </div>
       </section>
@@ -87,7 +108,7 @@
 
       </div>
     </div>
-    <div class="book-copy"><div id="currentFacts"></div><div class="book-blurb"></div><div id="currentQuotes"></div><div id="currentSongs"></div><div class="book-casting"></div><div id="currentScreen"></div></div>
+    <div class="book-copy"><div id="currentFacts"></div><div class="book-blurb" id="currentBlurb"></div><button hidden class="expand-blurb" type="button" aria-controls="currentBlurb" aria-expanded="false">Читать дальше</button><div id="currentQuotes"></div><div id="currentSongs"></div><div class="book-casting"></div><div id="currentScreen"></div></div>
 
   </div>
   <dialog id="bookDialog" aria-labelledby="detailTitle">
@@ -128,20 +149,22 @@
  <div id="quoteShelf" aria-live="polite">Собираем цитаты…</div>
 </section>
   <div id="catalogPanel">
-  <h2 class="library-title">Прочитали · <span id="bookCount"></span></h2>
+  <div class="collection-heading"><h2 class="library-title">Прочитали · <span id="bookCount"></span></h2>
+  <button id="findBook" class="random-quote" type="button" aria-controls="bookSearch" aria-expanded="false" aria-label="Поиск по книгам" data-tip="Поиск по книгам"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="var(--icon-pink)"/><path d="m15 15 6 6"/></svg></button></div>
+  <input id="bookSearch" type="search" hidden placeholder="Название или автор" aria-label="Название или автор">
   <div class="quote-filters" id="booksFilters">
     <label>Год встречи<select id="catalogYear"><option value="all">Все годы</option></select></label>
-    <label>Подборка<select id="catalogGroup">
-      <option value="all">Все книги</option>
-      <option value="high">Наш топ</option>
-      <option value="low">Не зашло</option>
-      <option value="extra">Между встречами</option>
-    </select></label>
+    <div id="catalogGroup" role="group" aria-label="Подборка">
+      <button type="button" value="all" aria-pressed="true">Все книги</button>
+      <button type="button" value="high" aria-pressed="false">Наш топ</button>
+      <button type="button" value="low" aria-pressed="false">Не зашло</button>
+      <button type="button" value="extra" aria-pressed="false">Между встречами</button>
+    </div>
   </div>
   <section class="side-shelf" hidden aria-labelledby="sideTitle">
     <h2 id="sideTitle" class="section-title">Между встречами</h2>
     <p>Здесь собираем книги, которые читаем небольшими компаниями</p>
-    <div class="side-row"></div>
+    <div class="side-row"></div><p hidden class="side-empty">Ничего не нашли</p>
   </section>
   <div class="books-grid" id="booksGrid"></div>
   </div>
@@ -166,14 +189,35 @@ document.getElementById('averageStar').innerHTML=ratingStar();
 const catalogYear=new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Asia/Omsk'}).format(new Date());
 const yearPicker=document.getElementById('catalogYear');
 const groupPicker=document.getElementById('catalogGroup');
+groupPicker.dataset.value='all';
+function inCollection(book,group){
+  const score=getBookRating(book);
+  if(group==='high')return score!=null&&score>=9;
+  if(group==='low')return score!=null&&score<=3;
+  return true
+}
+function paintFilters(){
+  const group=groupPicker.dataset.value;
+  const years=new Set(books.filter(book=>inCollection(book,group)).map(book=>String(book.year)));
+  const ranked=group==='high'||group==='low';
+  for(const opt of yearPicker.options){
+    opt.disabled=ranked&&opt.value!=='all'&&!years.has(opt.value)
+  }
+  const hide=group==='extra'||(ranked&&years.size<2);
+  if(hide||yearPicker.selectedOptions[0]?.disabled)yearPicker.value='all';
+  yearPicker.disabled=hide;
+  yearPicker.closest('label').hidden=hide;
+  document.querySelector('#booksFilters').classList.toggle('no-year',hide);
+  yearPicker.dispatchEvent(new Event('refresh'));
+  for(const button of groupPicker.children)button.setAttribute('aria-pressed',String(button.value===groupPicker.dataset.value))
+}
 function restoreCatalog(){
   const params=new URLSearchParams(location.search);
   const filter=params.get('filter')||catalogYear;
-  groupPicker.value=['high','low','extra'].includes(filter)?filter:'all';
-  yearPicker.value=groupPicker.value==='all'?filter:params.get('period')||'all';
+  groupPicker.dataset.value=['high','low','extra'].includes(filter)?filter:'all';
+  yearPicker.value=groupPicker.dataset.value==='all'?filter:params.get('period')||'all';
   if(yearPicker.selectedIndex<0)yearPicker.value=catalogYear;
-  yearPicker.disabled=groupPicker.value==='extra';
-  for(const picker of [yearPicker,groupPicker])picker.dispatchEvent(new Event('refresh'));
+  paintFilters();
 }
 
 function getBookRating(b) {
@@ -182,26 +226,43 @@ function getBookRating(b) {
 
 revealSections('.book-feature, #booksGrid, .side-shelf');
 
+const searchBox=document.querySelector('#bookSearch'),findButton=document.querySelector('#findBook');
+const normalizeBook=value=>value.toLowerCase().replaceAll('ё','е').replace(/[^\p{L}\d]+/gu,' ').trim();
+findButton.onclick=()=>{
+  searchBox.hidden=!searchBox.hidden;
+  findButton.setAttribute('aria-expanded',String(!searchBox.hidden));
+  if(searchBox.hidden){searchBox.value='';renderBooks();findButton.focus()}
+  else searchBox.focus()
+};
+searchBox.oninput=renderBooks;
+searchBox.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();findButton.click()}};
 function renderBooks(){
-  const group=groupPicker.value,year=yearPicker.value;
+  const group=groupPicker.dataset.value,year=yearPicker.value;
   const extra=group==='extra';
   const grid=document.getElementById('booksGrid');
   document.querySelector('.side-shelf').hidden=!extra;
   grid.hidden=extra;
-  if(extra)return;
+  const words=normalizeBook(searchBox.value).split(' ');
+  const matches=value=>words.every(word=>normalizeBook(value).includes(word));
+  if(extra){
+    document.querySelectorAll('.outside-card').forEach((card,i)=>{
+      const b=outsideBooks[i];
+      card.hidden=!matches([b.author,b.series,...b.volumes.map(v=>v[0])].join(' '))
+    });
+    document.querySelector('.side-empty').hidden=!!document.querySelector('.outside-card:not([hidden])');
+    return
+  }
   const filtered=books.filter(b=>{
+    if(!matches([b.title,b.original_title,b.author].join(' ')))return false;
     if(year!=='all'&&String(b.year)!==year)return false;
-    const score=getBookRating(b);
-    if(group==='high')return score!=null&&score>=9;
-    if(group==='low')return score!=null&&score<=3;
-    return true
+    return inCollection(b,group)
   });
   const fingerprint=JSON.stringify(filtered.map(b=>[b,getBookRating(b)]));
-  if (grid.renderedPage===fingerprint) return;
+  if (grid.renderedPage===fingerprint&&filtered.length) return;
   grid.renderedPage=fingerprint;
 
   if(!filtered.length){
-    grid.textContent=group==='all'?'В этом году пока нет обсуждённых книг':'Нет книг по выбранным фильтрам';
+    grid.textContent=searchBox.value.trim()?'Ничего не нашли. Проверь название или выбери другой год':group==='all'?'В этом году пока нет обсуждённых книг':'Нет книг по выбранным фильтрам';
     return;
   }
   grid.innerHTML = filtered.map(b => {
@@ -212,15 +273,11 @@ function renderBooks(){
       <span class="book-item-title">${escapeHtml(b.title)}</span>
       <span class="book-item-author">${escapeHtml(b.author)}</span>
       <span class="rating-bar">
-        <span class="rating-track">
-          <span class="rating-fill" style="width:${displayRating ? (displayRating/10*100) : 0}%;background:${getRatingColor(displayRating)}"></span>
-        </span>
         <span class="rating-num" style="color:${getRatingColor(displayRating)}">${displayRating==null?'—':ratingStar()+Number(displayRating).toLocaleString('ru-RU',{maximumFractionDigits:2})}</span>
       </span>
     </button>`;
   }).join('');
-
-
+  paintScores();
 }
 
 window.setCatalog = rows => {
@@ -235,16 +292,18 @@ window.setCatalog = rows => {
 };
 
 function applyCatalog(){
-  const group=groupPicker.value;
-  yearPicker.disabled=group==='extra';
-  for(const picker of [yearPicker,groupPicker])picker.dispatchEvent(new Event('refresh'));
+  const group=groupPicker.dataset.value;
+  paintFilters();
   rememberView({filter:group==='all'?yearPicker.value:group,period:group!=='all'&&yearPicker.value!=='all'?yearPicker.value:null});
   renderBooks();
   revealLibraryPanel(document.querySelector(group==='extra'?'.side-shelf':'#booksGrid'))
 }
 yearPicker.onchange=applyCatalog;
-groupPicker.onchange=()=>{
-  if(groupPicker.value==='extra')yearPicker.value='all';
+groupPicker.onclick=event=>{
+  const button=event.target.closest('button');
+  if(!button||button.value===groupPicker.dataset.value)return;
+  groupPicker.dataset.value=button.value;
+  if(groupPicker.dataset.value==='extra')yearPicker.value='all';
   applyCatalog()
 };
 
@@ -352,9 +411,9 @@ const seriesList=document.getElementById('seriesList');
 const seriesByBook=new Map();
 
 function screenCredits(book) {
-  const items=book.adaptations || (book.related_film ? [book.related_film] : []);
+  const items=book.adaptations || [];
   if (!items.length) return '';
-  const label=book.related_film ? 'Фильм по той же игре' : items.length>1 ? 'Экранизации' : 'Экранизация';
+  const label=items[0].same_game ? 'Фильм по той же игре' : items.length>1 ? 'Экранизации' : 'Экранизация';
   const movie='<path fill="#bfcee5" d="M3 10h22v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10 2 6l21-4 1 4zM7 5l4 3m3-4 4 3"/><path d="M14 21c-8-5-3-9 0-6 3-3 8 1 0 6Z" fill="#fa92ad" stroke-width="1.1"/>';
   const tv='<rect fill="#b7dbc6" x="2" y="7" width="24" height="16" rx="4"/><path d="m9 2 5 5 5-5M8 23v2m12-2v2"/><path d="M14 19c-8-5-3-9 0-6 3-3 8 1 0 6Z" fill="#fa92ad" stroke-width="1.1"/>';
   const tickets=items.map(item=>{
@@ -412,9 +471,12 @@ window.showBookFacts=b=>{
   document.getElementById('currentFacts').innerHTML=bookFacts(b);
   document.getElementById('currentCountry').textContent=b.author_country ? ' · '+b.author_country : '';
   document.getElementById('currentDiscussion').textContent=discussion(b);
+
+
 };
 document.getElementById('booksGrid').addEventListener('click',event=>{
-  const id=event.target.closest('.book-item')?.dataset.id;
+  const card=event.target.closest('.book-item');
+  const id=card?.dataset.id;
   const b=books.find(book=>book.book_id===id);
   if (!b) return;
   const body=document.getElementById('detailBody');
@@ -433,10 +495,18 @@ document.getElementById('booksGrid').addEventListener('click',event=>{
       <span class="meeting-caption"${b.number_estimated?' data-tip="Номер рассчитан по месяцам встреч"':''}>${escapeHtml(discussion(b))}</span>
       <span class="club-score" data-tip="Оценка клуба" tabindex="0">${ratingStar()}<b>${rating==null?'—':Number(rating).toLocaleString('ru-RU',{maximumFractionDigits:2})}</b> / 10</span>
     </div>
+    <div class="book-vote-totals"></div><div class="public-expectations"></div>
+        <div class="comparison" hidden></div><div class="book-moods"></div>
     ${bookFacts(b)}
     ${(b.description||'').split('\n\n').filter(Boolean).map(p=>'<p>'+escapeHtml(p.trimEnd().replace(/([^.])\.$/,'$1'))+'</p>').join('')}
     <div class="detail-quotes"></div><div class="detail-songs"></div><div class="book-casting"></div>${screenCredits(b)}`;
   body.querySelector('.club-score').setAttribute('aria-label',rating==null?'Оценки клуба пока нет':'Оценка клуба '+rating+' из 10');
+  body.querySelector('.club-score').insertAdjacentHTML('beforeend','<span class="own-score" hidden></span>');
+  body.querySelector('.own-score').dataset.score=id;
+  body.querySelector('.book-vote-totals').dataset.id=id;
+  paintBookTotals(body,b);
+  body.querySelector('.comparison').dataset.id=id;
+  paintScores();
   const reactions=document.createElement('div');
   reactions.className='character-results';
   body.querySelector('.club-result').append(reactions);
@@ -479,7 +549,28 @@ document.getElementById('booksGrid').addEventListener('click',event=>{
   if(services.childElementCount) body.querySelector('.detail-head').append(services);
   mountSongs(body.querySelector('.detail-songs'),b);
   bookExtras.quotes(body.querySelector('.detail-quotes'),b);
-  bookDialog.showModal();
+  const cards=[...document.querySelectorAll('#booksGrid .book-item')];
+  if(cards.length>1){
+    const kicker=body.querySelector('.detail-kicker');
+    kicker.classList.add('book-stepper');
+    body.prepend(kicker);
+    for(const dir of [-1,1]){
+      const target=cards[cards.indexOf(card)+dir];
+      const arrow=document.createElement('button');
+      arrow.type='button';
+      arrow.setAttribute('aria-label',dir<0?'Предыдущая книга':'Следующая книга');
+      arrow.innerHTML='<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M12 5l-5 5 5 5"/></svg>';
+      arrow.disabled=!target;
+      arrow.onclick=()=>{
+        target.click();
+        const buttons=body.querySelectorAll('.book-stepper button');
+        const next=buttons[dir<0?0:1];
+        (next.disabled?buttons[dir<0?1:0]:next).focus({preventScroll:true})
+      };
+      if(dir<0)kicker.prepend(arrow);else kicker.append(arrow)
+    }
+  }
+  if(!bookDialog.open)bookDialog.showModal();
   bookDialog.querySelector('.dialog-scroll').scrollTop=0;
 });
 bookDialog.onclick=event=>{
@@ -532,6 +623,23 @@ coverViewer.onclick = event => {
 };
 
 </script>
+<dialog class="club-form-dialog" id="volumeDialog" aria-labelledby="volumeTitle">
+ <div class="dialog-scroll">
+  <div class="join-head"><h2 id="volumeTitle">В «Начитали»</h2><button class="dialog-close detail-close" type="button" aria-label="Закрыть">×</button></div>
+  <form id="volumeForm">
+   <p id="volumeBook"></p>
+   <p id="volumePrompt"></p>
+   <label>Страницы<input name="pages" type="number" inputmode="numeric" min="1" max="99999" required></label>
+   <div class="audio-volume">
+    <label>Часы<input name="hours" type="number" inputmode="numeric" min="0" max="1666" required></label>
+    <label>Минуты<input name="minutes" type="number" inputmode="numeric" min="0" max="59" required></label>
+   </div>
+   <small></small>
+   <div role="alert"></div>
+   <button type="submit" class="btn-primary">Добавить в «Начитали»</button>
+  </form>
+ </div>
+</dialog>
 <dialog class="club-form-dialog" id="songDialog" aria-labelledby="songHeading">
  <div class="dialog-scroll">
   <div class="join-head"><h2 id="songHeading">Добавить песню</h2><button class="dialog-close detail-close" type="button" aria-label="Закрыть форму песни">×</button></div>
@@ -540,7 +648,7 @@ coverViewer.onclick = event => {
    <label hidden>Книга<select required disabled id="songChoice"></select></label>
    <label>Название песни<input name="title" maxlength="160" required></label>
    <label>Исполнитель<input name="artist" maxlength="120" required></label>
-   <label>Ссылка на трек<input type="url" name="url" maxlength="2048" placeholder="https://" required aria-describedby="songHelp"></label>
+   <label>Ссылка на трек (необязательно)<input type="url" name="url" maxlength="2048" placeholder="https://" aria-describedby="songHelp"></label>
    <small id="songHelp" aria-label="Яндекс Музыка, VK Музыка или Spotify"></small>
    <div role="alert" id="songError"></div>
    <button type="submit">Сохранить песню</button>

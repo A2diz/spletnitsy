@@ -33,11 +33,14 @@
 
 <!-- NAV -->
 <nav class="club-nav" aria-label="Основное меню">
-  <a class="nav-logo" href="./">
-    <svg viewBox="0 0 42 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M21 32Q13 26 2 28V10Q12 9 21 16Q30 9 40 10V28Q29 26 21 32V16"/>
-      <path d="M21 11C19 9 14 6 16 3.5Q18 1 21 4.5Q24 1 26 3.5C28 6 23 9 21 11Z"/>
-    </svg>Сплетницы читают</a>
+  <a class="nav-logo" href="./" aria-label="Сплетницы читают">
+    <svg viewBox="0 0 36 32" aria-hidden="true" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 29Q11 25 2 26V10L6 10V7Q13 7 18 12Q23 7 30 7V10H34V26Q25 25 18 29Z"/>
+      <path fill="#fff9f3" d="M18 28Q13 23 6 22V7Q13 7 18 12Q23 7 30 7V22Q23 23 18 28ZM18 12V28"/>
+      <path d="M18 8C16 6.5 12 4 14 2Q16 0 18 2.8Q20 0 22 2C24 4 20 6.5 18 8Z" stroke-width="1.3"/>
+    </svg>
+    <span>Сплетницы <em>читают</em></span>
+  </a>
   <button class="nav-hamburger" id="navHamburger" aria-label="Меню" aria-expanded="false">
     <span></span><span></span><span></span>
   </button>
@@ -61,7 +64,7 @@
       <h1>Сплетницы <em>читают<svg aria-hidden="true" viewBox="0 0 270 18" fill="none" stroke="#ef94aa" stroke-linecap="round" stroke-width="4"><path d="M5 14Q96 -2 262 7M43 16Q124 6 214 12"/></svg></em></h1>
       <p>Раз в месяц собираемся за одним столом. Книга у всех одна, а мнения — как повезёт</p>
       <div class="hero-cta">
-        <a href="#join" aria-haspopup="dialog" class="btn-primary">Хочу к вам →</a>
+        <a href="books.html#books" class="btn-primary">Что читаем? →</a>
         <a href="history.html" class="btn-ghost">Наши встречи</a>
       </div>
       <div class="hero-stats">
@@ -168,8 +171,8 @@
         </details>
         <details name="club-rules">
           <summary>3. Вопросы в студию</summary>
-          <p>За один-два дня до встречи каждая участница отправляет в чат хотя бы один вопрос для обсуждения.</p>
-          <p>Вопросы могут быть любыми, лишь бы они были связаны с книгой или навеяны ею. Вот два примера: «Ты бы искала своего ребёнка на месте Биргит?» и «Ты бы съела крысу ради выживания?»</p>
+          <p>За день-два до встречи каждая из нас оставляет на сайте хотя бы один <a href="books.html?tab=questions#library">вопрос для обсуждения</a>. Имя останется в секрете.</p>
+          <p>Можно спросить о поступке героя или о том, что пришло в голову за чтением. «Ты бы стала искать своего ребёнка на месте Биргит?» или даже «Ты бы съела крысу, чтобы выжить?»</p>
         </details>
         <details name="club-rules">
           <summary>4. Повестка встречи</summary>
@@ -184,13 +187,13 @@
         </details>
         <details name="club-rules">
           <summary>6. Дата следующей встречи</summary>
-          <p>На каждой встрече мы выбираем дату следующей и больше её не меняем.</p>
+          <p>Вместе выбираем <a href="#nextMeeting">дату следующей встречи</a> и больше её не меняем.</p>
           <p>Нас много, и найти день, который подойдёт всем, не всегда просто. Поэтому мы стараемся выбрать дату, удобную для большинства. Просим уважать время и планы друг друга.</p>
           <p>Если у вас не получится прийти, ничего страшного — будем ждать вас на следующей встрече.</p>
         </details>
         <details name="club-rules">
           <summary>7. Самое важное правило</summary>
-          <p>Все участницы клуба обязаны лайкать наши посты в Instagram!</p>
+          <p>Все участницы клуба обязаны лайкать наши посты в <a href="https://www.instagram.com/gossip_girls_are_reading/" target="_blank" rel="noopener noreferrer">Instagram</a>!</p>
         </details>
         <span class="folio" aria-hidden="true">2</span>
       </div>
@@ -201,8 +204,13 @@
 <section class="schedule-section" id="schedule">
   <h2 class="section-tag">Наши встречи</h2>
   <div class="schedule-grid">
-    <section class="meeting-card upcoming">
-      <h3>Следующая <em>встреча</em></h3>
+    <section class="meeting-card upcoming" id="nextMeeting">
+      <div class="next-heading"><h3>Следующая <em>встреча</em></h3><span class="meeting-days" hidden>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--paper)" d="M7 4h16c0 8-6 9-6 12s6 4 6 12H7c0-8 6-9 6-12S7 12 7 4Z"/>
+          <path fill="var(--icon-pink)" stroke="none" d="M10 9h10l-5 6Zm-1 18 6-6 6 6Z"/>
+          <path d="M5 4h20M5 28h20M15 17v1"/><path fill="var(--icon-gold)" d="m26 9 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></svg>
+          <b></b><span></span>
+        </span></div>
       <div class="meeting-selection">
         <h4><span id="nextMeetingNumber"></span><span id="currentBookTitle"></span></h4>
         <p id="currentBookAuthor"></p>
@@ -243,6 +251,16 @@
   </div>
 </section>
 
+<section class="club-pulse" aria-labelledby="pulseTitle" hidden>
+ <h2 class="section-tag" id="pulseTitle">Жизнь клуба</h2>
+ <div class="pulse-grid">
+  <article id="dailyQuote" hidden>
+   <h3>Цитата <em>дня</em></h3>
+   <div class="note-shadow"><div class="quote-paper"><blockquote></blockquote><a href="books.html?tab=quotes#library"></a></div></div>
+  </article>
+  <article id="clubNews" hidden><h3>Новости <em>клуба</em></h3><ul></ul></article>
+ </div>
+</section>
 <!-- FOOTER -->
 <footer>
   <div class="footer-brand">
@@ -282,6 +300,17 @@ renderParticipants().catch(contentError);
 
 // ---- SCROLL REVEAL ----
 revealSections('.reveal, .feature-card, .rule-page, #schedule .section-tag, .meeting-card', 'in-view');
+</script>
+<button id="backTop" hidden type="button" aria-label="Вернуться наверх"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l7-7 7 7M12 4v16"/></svg></button>
+<script>
+{
+ const up=document.getElementById('backTop');
+ const sync=()=>up.hidden=window.scrollY<Math.max(640,innerHeight);
+ addEventListener('scroll',sync,{passive:true});
+ addEventListener('pageshow',sync);
+ up.onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ sync()
+}
 </script>
 </body>
 </html>

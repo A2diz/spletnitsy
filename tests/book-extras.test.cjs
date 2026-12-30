@@ -25,7 +25,26 @@ test('Private verification, quotes and separate anonymous totals for each adapta
  await vote(0,'film');await vote(0,'film');
  const {quotes,results}=(await call())[1];
  assert.equal(quotes.length,10);
- assert.deepEqual(Object.keys(quotes[0]).sort(),['name','text']);
+ assert.deepEqual(Object.keys(quotes[0]).sort(),['hearts','id','name','text']);
+ assert.equal((await call(0,{mood:'invalid'}))[0],400);
+ assert.equal((await call(0,{mood:'love',password:'!!!!'}))[0],401);
+ await Promise.all([call(0,{mood:'love'}),call(1,{mood:'love'})]);
+ assert.deepEqual((await call())[1].moods,{love:2});
+ await call(0,{mood:'cry'});
+ assert.deepEqual((await call(0,{myMood:true}))[1],{mine:'cry',moods:{love:1,cry:1}});
+ await call(0,{mood:null});
+ assert.deepEqual((await call())[1].moods,{love:1});
+ assert.equal((await call(0,{mood:['cry','love','laugh']}))[0],400);
+ assert.equal((await call(0,{mood:['cry','cry']}))[0],400);
+ assert.deepEqual((await call(0,{mood:['cry','love']}))[1].moods,{love:2,cry:1});
+ assert.deepEqual((await call(0,{mood:[]}))[1].moods,{love:1});
+ const heart=quotes[0].id;
+ assert.equal((await call(0,{heart,password:'!!!!!'}))[0],400);
+ await Promise.all([call(0,{heart}),call(1,{heart})]);
+ assert.equal((await call())[1].quotes[0].hearts,2);
+ assert.deepEqual((await call(1,{myHearts:true}))[1].liked,[heart]);
+ assert.deepEqual((await call(2,{myHearts:true}))[1].liked,[]);
+ assert.deepEqual((await call(1,{heart}))[1],{liked:false,hearts:1});
  assert.deepEqual(results,[{filmId:first,book:0,film:2},{filmId:second,book:1,film:0}]);
  assert.ok(!fs.readFileSync(path.join(dir,'1.json'),'utf8').includes('password'))
 });

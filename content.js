@@ -33,7 +33,7 @@ async function loadCatalog() {
     const m=archive.meetings.find(m=>m.book_ids.includes(book.book_id));
     book.meeting_number=m?.number ?? m?.estimated_number ?? estimates.get(book.book_id);
     book.number_estimated=m?.number==null && book.meeting_number!=null;
-    if(m?.precision==='day')book.discussion_date=formatDate(m.date);
+    if(m?.precision==='day'){book.discussion_date=formatDate(m.date);if(m.status==='upcoming')book.upcomingDate=m.date}
     book.discussion_month=dates.get(book.book_id) || book.catalog_date;
     if (m?.precision==='day') {
       const label=month.format(new Date(m.date+'T00:00:00Z')).replace(/\s*г\.$/,'');
@@ -103,6 +103,27 @@ function showEdition(book) {
     p.textContent = text;
     return p;
   }));
+  const toggle=block.querySelector('.expand-blurb');
+  if(toggle){
+    const text=block.querySelector('.book-blurb');
+    function expand(open){
+      text.classList.toggle('is-short',!open);
+      toggle.setAttribute('aria-expanded',String(open));
+      toggle.textContent=open?'Свернуть':'Читать дальше'
+    }
+    function measure(){
+      if(text.classList.contains('is-short'))toggle.hidden=text.scrollHeight<=text.clientHeight+1
+    }
+    expand(false);
+    toggle.onclick=()=>{expand(text.classList.contains('is-short'));measure()};
+    measure();
+    document.fonts?.ready.then(measure);
+    if(window.ResizeObserver){
+      toggle.observer?.disconnect();
+      toggle.observer=new ResizeObserver(measure);
+      toggle.observer.observe(text)
+    }
+  }
   for (const link of block.querySelectorAll('.book-services a')) {
     const url = book.links?.[link.dataset.tip];
     if (url) link.href = url;
@@ -240,7 +261,7 @@ function confirmAction(button,label='Сохранено'){
   button.dataset.tip=name
  },1350)
 }
-function quoteCard(quote){
+function quoteCard(quote,book){
  const block=document.createElement('blockquote'),cite=document.createElement('cite');
  const copy=document.createElement('button'),status=document.createElement('span');
  copy.type='button';copy.className='copy-quote';
@@ -251,7 +272,10 @@ function quoteCard(quote){
  status.className='copy-status';
  const text=document.createTextNode(quote.text);
  cite.textContent=quote.name||'';
- block.append(copy,text,cite,status);
+ const footer=document.createElement('div');
+ footer.className='quote-signature';footer.append(cite);
+ block.append(copy,text,footer,status);
+ if(quote.id)bookExtras.attachHeart(block,quote,book,status);
  copy.onclick=async()=>{
   status.textContent='';
   try{

@@ -9,6 +9,50 @@ function revealLibraryPanel(panel){
  const wrap=document.getElementById('library');
  const tab=url=>url.searchParams.get('tab')||'books';
  const saved=new Map();
+ const decks=new Map();
+ function discuss(book,entries){
+  const modal=document.createElement('dialog');
+  modal.className='club-form-dialog discussion-round';
+  modal.setAttribute('aria-labelledby','roundTitle');
+  modal.innerHTML=`<div class="dialog-scroll">
+    <div class="join-head"><h2 id="roundTitle"></h2><button class="dialog-close" aria-label="Закрыть">×</button></div>
+    <div class="round-card" aria-live="polite" aria-atomic="true"><span class="round-count"></span><p></p></div>
+    <progress></progress><button class="btn-primary"></button></div>`;
+  document.body.append(modal);
+  const next=modal.querySelector('.btn-primary'),bar=modal.querySelector('progress');
+  modal.querySelector('h2').textContent=book.title;
+  modal.querySelector('.dialog-close').onclick=()=>modal.close();
+
+  modal.onclose=()=>modal.remove();
+  let deck=decks.get(book.book_id);
+  function shuffle(){
+   const cards=[...new Set(entries)];
+   for(let i=cards.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [cards[i],cards[j]]=[cards[j],cards[i]]
+   }
+   if(cards.length>1&&cards[0]===deck?.cards.at(-1))cards.reverse();
+   deck={cards,index:0,source:JSON.stringify(entries)};
+   decks.set(book.book_id,deck)
+  }
+  if(deck?.source!==JSON.stringify(entries))shuffle();
+  function draw(){
+   const n=deck.cards.length,i=deck.index+1;
+   modal.querySelector('.round-count').textContent=i+' из '+n;
+   modal.querySelector('p').textContent=deck.cards[i-1];
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)modal.querySelector('p').animate?.([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:210,easing:'ease-out'});
+   bar.max=n;bar.value=i;bar.setAttribute('aria-label','Вопросы');
+   next.textContent=i<n?'Следующий вопрос':n===1?'Завершить':'Начать заново';
+   modal.querySelector('.dialog-scroll').scrollTop=0
+  }
+  next.onclick=()=>{
+   if(deck.cards.length===1)return modal.close();
+   if(deck.index+1===deck.cards.length)shuffle();else deck.index++;
+   draw()
+  };
+  draw();modal.showModal()
+ }
+ window.startBookDiscussion=discuss;
  let active,revision=0;
  function show(justSaved=false){
   const target=tab(new URL(location.href));
@@ -134,8 +178,8 @@ function revealLibraryPanel(panel){
   }
   const fold=element('button','Свернуть все');
   fold.type='button';fold.className='fold-all';fold.hidden=true;
-  if(!casting)shelf.before(fold);
-  const expanded=()=>shelf.querySelector('details[open]');
+  shelf.before(fold);
+  const expanded=()=>!shelf.querySelector('details:not([open])');
   function updateFold(){fold.textContent=expanded()?'Свернуть все':'Развернуть все'}
   fold.onclick=()=>{
    const open=!expanded();
@@ -156,7 +200,12 @@ function revealLibraryPanel(panel){
     label.append(element('h2',b.title),element('span',[b.author,when(b)].filter(Boolean).join(' · ')));
     head.append(label);section.append(head);
     if(casting){
-     section.append(bookExtras.castCards(groups.get(b.book_id),b))
+     const update=data=>{
+      groups.set(b.book_id,data.casting);
+      section.querySelector('.cast-groups').replaceWith(bookExtras.castCards(data.casting,b,update));
+      if(b===current[0])bookExtras.quotes(document.getElementById('currentQuotes'),b)
+     };
+     section.append(bookExtras.castCards(groups.get(b.book_id),b,update))
     }else if(music){
      section.className='playlist';
      for(const song of groups.get(b.book_id).slice().reverse())section.append(songRow(song))
@@ -177,16 +226,30 @@ function revealLibraryPanel(panel){
       const list=element('ol','');
       list.className='discussion-list';
       for(const question of entries)list.append(element('li',question));
+      if(b===reading){
+       const start=element('button','Начать обсуждение');
+       start.type='button';start.className='btn-primary discuss-start';
+       start.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 32 30" aria-hidden="true"><rect x="4" y="5" width="17" height="21" rx="4" transform="rotate(-13 12 15)" fill="var(--icon-pink)"/><g transform="rotate(10 19 14)"><rect x="10" y="3" width="17" height="22" rx="4" fill="var(--paper)"/><path d="M16 11a3 3 0 1 1 4 3q-1.5.5-1.5 2M18.5 19v.3"/></g></svg>');
+       start.setAttribute('aria-haspopup','dialog');
+       const labelNode=start.lastChild;
+       const updateStart=()=>{
+        const deck=decks.get(b.book_id);
+        labelNode.textContent=deck?.source===JSON.stringify(entries)&&deck.cards.length>1?'Продолжить обсуждение':'Начать обсуждение'
+       };
+       updateStart();
+       start.onclick=()=>{discuss(b,entries);updateStart()};
+       section.append(start)
+      }
       section.append(list)
      }else{
       const empty=element('p','Что хочется обсудить на встрече? Нажми «+», чтобы задать первый вопрос анонимно');
       empty.className='discussion-empty';
       section.append(empty)
      }
-    }else for(const q of groups.get(b.book_id))section.append(quoteCard(q));
-    if(!casting&&!book.value){
+    }else for(const q of groups.get(b.book_id))section.append(quoteCard(q,b));
+    if(casting||!book.value){
      const details=element('details',''),summary=element('summary','');
-     details.open=true;details.ontoggle=updateFold;
+     details.open=!questions||b===reading;details.ontoggle=updateFold;
      summary.append(head);section.prepend(details);
      details.append(summary,...Array.from(section.children).slice(1))
     }

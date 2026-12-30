@@ -15,14 +15,14 @@ const {make,serviceLabel,songRow,icons}=(()=>{
   return label
  }
  function songRow(song){
-    const row=make('a',''),info=make('span','');
-    row.className='song-link';row.href=song.url;row.target='_blank';row.rel='noopener noreferrer';
+    const row=make(song.url?'a':'div',''),info=make('span','');
+    row.className='song-link';if(song.url){row.href=song.url;row.target='_blank';row.rel='noopener noreferrer'}
     info.append(make('strong',song.title),make('small',song.artist));
-    const service=serviceLabel(song.service);
+
     const track=make('span','');track.className='track-index';track.setAttribute('aria-hidden','true');
-    track.innerHTML='<svg viewBox="0 0 24 24"><path d="M8 5 19 12 8 19Z"/></svg>';
+    if(song.url)track.innerHTML='<svg viewBox="0 0 24 24"><path d="M8 5 19 12 8 19Z"/></svg>';
     info.className='track-info';
-    const by=make('span',song.name);by.className='song-by';by.setAttribute('aria-label','Выбор участницы '+song.name);row.append(track,info,by,service);
+    const by=make('span',song.name);by.className='song-by';by.setAttribute('aria-label','Выбор участницы '+song.name);row.append(track,info,by);if(song.url)row.append(serviceLabel(song.service));
     return row
  }
  return {make,serviceLabel,songRow,icons}
@@ -74,7 +74,7 @@ const mountSongs=(()=>{
   const list=make('div','Загружаем подборку…');list.setAttribute('aria-live','polite');
   details.append(title,list);container.replaceChildren(details,add);
   function render(songs,saved=false){
-   title.textContent='Плейлист · '+songs.length;
+   title.textContent=songs.length?'Плейлист · '+songs.length:'Плейлист';
    if(saved){details.open=true;confirmAction(add)}
    list.replaceChildren();
    for(const song of songs.slice(-3).reverse())list.append(songRow(song));

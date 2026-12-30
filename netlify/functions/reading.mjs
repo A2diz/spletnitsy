@@ -17,7 +17,7 @@ export default async function handler(request,context){
   if(url.origin!==site||process.env.SITE_NAME!=='bkspletnitsy')throw Error();
   const store=getStore({name:'club-reading',consistency:'strong'});
   const authenticate=session.withSession(auth.forRequest(context.ip,pg.Pool),headers,process.env.RATING_AUTH_PEPPER);
-  const [status,data]=await reading.handle({request,store,authenticate,members,tasks:JSON.parse(process.env.CLUB_MONTHLY_TASKS||'[]')});
+  const [status,data]=await reading.handle({request,store,scoreStore:getStore({name:'club-scores',consistency:'strong'}),authenticate,members,tasks:JSON.parse(process.env.CLUB_MONTHLY_TASKS||'[]')});
   return Response.json(data,{status,headers});
  }catch{return Response.json({error:'Сервис временно недоступен'},{status:503,headers})}
 }

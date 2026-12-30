@@ -33,7 +33,9 @@ async function startRecap(){
  const years=[...new Set(discussed.map(b=>b.year))].sort((a,b)=>b-a);
  const periods=document.querySelector('#periods'),report=document.querySelector('#report');
  const fmt=n=>n==null?'—':n.toLocaleString('ru-RU',{maximumFractionDigits:2});
- const word=(n,a,b,c)=>fmt(n)+' '+({one:a,few:b,other:c,many:c}[new Intl.PluralRules('ru').select(n)]);
+ const plural=new Intl.PluralRules('ru');
+ const unit=(n,a,b,c)=>({one:a,few:b,other:c,many:c}[plural.select(n)]);
+ const word=(n,...forms)=>fmt(n)+' '+unit(n,...forms);
  const booksLabel=n=>word(n,'книга','книги','книг');
  const text=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const cover=b=>'<img alt="" src="'+text(b.covers[0].src)+'">';
@@ -57,7 +59,7 @@ async function startRecap(){
  const s=summarize(books,past);
  const top=s.rated.slice(0,3);
  const heroTitle=all?years.at(-1)+'–'+years[0]:current;
- const metric=(k,n,label)=>'<div>'+icon(k)+'<strong>'+n+'</strong><span>'+label+'</span></div>';
+ const metric=(k,n,...forms)=>'<div>'+icon(k)+'<span><strong>'+fmt(n)+'</strong> '+unit(n,...forms)+'</span></div>';
  const bars=(items)=>items.map(([name,n])=>`<li><span>${text(name)}</span><b>${n}</b><i style="--width:${100*n/items[0][1]}%"></i></li>`).join('');
  const record=(label,b,value)=>`<div>${cover(b)}<div><small>${label}</small><strong>${text(b.title)}</strong><span>${value}</span></div></div>`;
  report.innerHTML=`
@@ -67,7 +69,7 @@ async function startRecap(){
   <div class="podium" aria-hidden="true">${top.map(cover).join('')}</div>
  </section>
  <div class="numbers">
- ${metric('book',books.length,'Книги')}${metric('date',s.meetings,'Встречи')}${metric('pages',fmt(s.pages),'Страницы в книгах')}${metric('audio',Math.floor(s.minutes/60)+' ч '+s.minutes%60+' мин','Длина аудиокниг')}
+ ${metric('book',books.length,'книга','книги','книг')}${metric('date',s.meetings,'встреча','встречи','встреч')}${metric('pages',s.pages,'страница','страницы','страниц')}${metric('audio',s.minutes,'минута','минуты','минут')}
  </div>
  <div class="recap-grid">
   <section class="tempo"><h2>Ритм чтения</h2>

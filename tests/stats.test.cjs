@@ -9,11 +9,11 @@ test('Recap counts each book, past meeting and historical average once',()=>{
  assert.equal(recap.meetings,new Set(meetings.filter(m=>m.status==='past'&&m.book_ids.some(id=>books.some(b=>b.book_id===id))).map(m=>m.meeting_id)).size);
  const subset=books.filter(b=>/202[3-6]$/.test(b.catalog_date));
  const s=summarize(subset,meetings);
- assert.deepEqual([subset.length,s.rated.length,s.meetings,s.pages,s.minutes],[43,43,40,18770,33792]);
+ assert.deepEqual([subset.length,s.rated.length,s.meetings,s.pages,s.minutes],[43,43,40,18564,33753]);
  assert.equal(s.rated[0].title,'Поющие в терновнике');
  const annual=summarize(books.filter(b=>b.catalog_date.endsWith('2026')),meetings);
- assert.equal(annual.rated.find(b=>b.title==='Задача трёх тел').rating,6.17);
- assert.equal(annual.average.toFixed(2),'5.89');
+ assert.equal(annual.rated.find(b=>b.title==='Задача трёх тел').rating,6.71);
+ assert.equal(annual.average.toFixed(2),'5.93');
  assert.equal(annual.meetings,11)
 });
 test('Recap preserves archived books and omits unscored titles from the mean',()=>{

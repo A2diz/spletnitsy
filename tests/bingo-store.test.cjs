@@ -28,6 +28,8 @@ test('Bingo: empty, add, edit, duplicate, delete, no credentials or ids in respo
  assert.equal(read(),null);
  const [status,data]=await call({});
  assert.equal(status,200);
+ assert.equal(data.activity[0].task,'x');
+ assert.ok(data.activity[0].added);
  assert.deepEqual(data.players,[{name:'A',marks:['x'],books:{x:{title:'Test',rating:7}}}]);
  assert.doesNotMatch(JSON.stringify(read()),/mock|password/);
  assert.equal((await call({task:'y',version:1,title:'TEST!'}))[0],400);

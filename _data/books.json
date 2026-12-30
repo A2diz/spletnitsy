@@ -2,6 +2,11 @@
   {
     "book_id": "ff09b886-eabe-498f-a82a-673f6f2107df",
     "title": "Задача трёх тел",
+    "reading_totals": {
+      "count": 7,
+      "unread": 2,
+      "unfinished": 2
+    },
     "author": "Лю Цысинь",
     "status": "discussed",
     "description": "Когда они придут — Земля вновь станет гармоничным и процветающим миром…\n\nКитай охвачен хаосом «культурной революции». Несмотря на это, в ходе секретного военного проекта в космос отправлялись сигналы с целью обнаружения инопланетного разума. Проект завершился успехом, и один из сигналов приняла иная цивилизация. Вот только чужие находятся на краю гибели, и Земля кажется идеальной для вторжения.\n\nВ ожидании прибытия «гостей» часть человечества готова сдать инопланетянам Землю, чтобы те изменили порочный мир к лучшему. Другие же готовы бороться против вторжения до последнего.",
@@ -87,7 +92,7 @@
     "original_title": "Le bonheur n’a pas de rides",
     "publication_year": 2017,
     "author_country": "Франция",
-    "print_pages": 360,
+    "print_pages": 317,
     "audio_minutes": 623,
     "genres": [
       "Современная проза",
@@ -179,6 +184,9 @@
           "Китай"
         ]
       }
+    ],
+    "discussion_questions": [
+      "Нужно ли быть гениальным преступником, чтобы стать гениальным следователем?"
     ]
   },
   {
@@ -190,7 +198,7 @@
     "original_title": "Плаха",
     "publication_year": 1986,
     "author_country": "Кыргызстан",
-    "print_pages": 416,
+    "print_pages": 352,
     "audio_minutes": 777,
     "genres": [
       "Философский роман",
@@ -233,6 +241,11 @@
           "СССР"
         ]
       }
+    ],
+    "discussion_questions": [
+      "Как бы вы поступили на месте Бостона?",
+      "Авдий — аутист?",
+      "Бостон — жертва?"
     ]
   },
   {
@@ -244,7 +257,7 @@
     "original_title": "８番出口",
     "publication_year": 2025,
     "author_country": "Япония",
-    "print_pages": 224,
+    "print_pages": 80,
     "audio_minutes": 164,
     "genres": [
       "Психологический триллер",
@@ -267,15 +280,22 @@
       "LiveLib": "https://www.livelib.ru/book/1018106173-vyhod-8-odno-reshenie-mozhet-izmenit-vse-genki-kavamura",
       "Bookpine": "https://www.bookpine.com/ru/books/vyxod-8-odno-resenie-mozet-30749364"
     },
-    "related_film": {
-      "title": "Выход 8",
-      "year": 2025,
-      "type": "Фильм",
-      "original_title": "８番出口",
-      "countries": [
-        "Япония"
-      ]
-    }
+    "adaptations": [
+      {
+        "title": "Выход 8",
+        "year": 2025,
+        "type": "Фильм",
+        "original_title": "８番出口",
+        "countries": [
+          "Япония"
+        ],
+        "same_game": true
+      }
+    ],
+    "discussion_questions": [
+      "Вы понимали главного героя? Сочувствовали ему?",
+      "В одном из эпизодов мы узнаём, что в семье героя начался разлад из-за его вспышек гнева, которые пугали сына. Это уже произошло или герой лишь представляет, что может случиться в будущем?"
+    ]
   },
   {
     "book_id": "b875375f-f741-4f5d-bbed-3a53d5b3dc4d",
@@ -286,7 +306,7 @@
     "original_title": "Une belle vie",
     "publication_year": 2023,
     "author_country": "Франция",
-    "print_pages": 352,
+    "print_pages": 207,
     "audio_minutes": 387,
     "genres": [
       "Семейный роман",
@@ -308,7 +328,10 @@
     "links": {
       "LiveLib": "https://www.livelib.ru/book/1012406669-okean-na-dvoih-virzhini-grimaldi",
       "Bookpine": "https://www.bookpine.com/ru/books/okean-na-dvoix-30749308"
-    }
+    },
+    "discussion_questions": [
+      "Как думаете, порядок рождения детей в семье влияет на их характер и личность? А на вас он повлиял?"
+    ]
   },
   {
     "book_id": "dc3fa430-072f-4253-a2df-48520873488c",
@@ -319,7 +342,7 @@
     "original_title": "Der Zauberberg",
     "publication_year": 1924,
     "author_country": "Германия",
-    "print_pages": 896,
+    "print_pages": 960,
     "audio_minutes": 2376,
     "genres": [
       "Философский роман",
@@ -375,7 +398,17 @@
     "legacy_key": {
       "title": "Волшебная Гора",
       "author": "Томас Манн"
-    }
+    },
+    "discussion_questions": [
+      "Как бы вы поступили на месте Сеттембрини на дуэли?",
+      "Можно ли назвать чувства Ганса Касторпа искренней, безусловной любовью? Как бы вы описали его чувства?",
+      "Почему Ганс Касторп так легко расстался с прежней жизнью там, внизу?",
+      "С кем из героев вы бы вступили в дискуссию?",
+      "У кого из пациентов санатория, на ваш взгляд, самая трагичная судьба?",
+      "Почему глава «Снег» считается смысловым центром романа?",
+      "О чём в этой книге вам было интереснее всего читать?",
+      "Ганс в конце умер?"
+    ]
   },
   {
     "book_id": "0a5c558e-5e16-4c1f-b599-1b62979e10a6",
@@ -386,7 +419,7 @@
     "original_title": "Die Enkelin",
     "publication_year": 2021,
     "author_country": "Германия",
-    "print_pages": 416,
+    "print_pages": 334,
     "audio_minutes": 598,
     "genres": [
       "Семейный роман",
@@ -507,7 +540,7 @@
     "original_title": "Камера обскура",
     "publication_year": 1932,
     "author_country": "Россия",
-    "print_pages": 224,
+    "print_pages": 256,
     "audio_minutes": 430,
     "genres": [
       "Психологический роман",
@@ -562,7 +595,7 @@
     "original_title": "Winter Solstice",
     "publication_year": 2000,
     "author_country": "Великобритания",
-    "print_pages": 544,
+    "print_pages": 513,
     "audio_minutes": 1091,
     "genres": [
       "Семейный роман",
@@ -671,7 +704,7 @@
     "original_title": "Der Vorleser",
     "publication_year": 1995,
     "author_country": "Германия",
-    "print_pages": 256,
+    "print_pages": 224,
     "audio_minutes": 359,
     "genres": [
       "Роман",
@@ -723,7 +756,7 @@
     "original_title": "Project Hail Mary",
     "publication_year": 2021,
     "author_country": "США",
-    "print_pages": 576,
+    "print_pages": 482,
     "audio_minutes": 970,
     "genres": [
       "Научная фантастика",
@@ -770,7 +803,7 @@
     "original_title": "The Nightingale",
     "publication_year": 2015,
     "author_country": "США",
-    "print_pages": 448,
+    "print_pages": 593,
     "audio_minutes": 1057,
     "genres": [
       "Исторический роман",
@@ -807,7 +840,7 @@
     "original_title": "Метро 2033",
     "publication_year": 2002,
     "author_country": "Россия",
-    "print_pages": 384,
+    "print_pages": 900,
     "audio_minutes": 1190,
     "series": "Метро",
     "genres": [
@@ -1018,7 +1051,7 @@
     "original_title": "Min mormor hälsar och säger förlåt",
     "publication_year": 2013,
     "author_country": "Швеция",
-    "print_pages": 480,
+    "print_pages": 384,
     "audio_minutes": 776,
     "genres": [
       "Роман",
@@ -1091,7 +1124,7 @@
     "original_title": "Yellowface",
     "publication_year": 2023,
     "author_country": "США",
-    "print_pages": 384,
+    "print_pages": 432,
     "genres": [
       "Сатира",
       "Психологический триллер"
@@ -1144,7 +1177,7 @@
     "original_title": "The Sorrows of Satan",
     "publication_year": 1895,
     "author_country": "Великобритания",
-    "print_pages": 512,
+    "print_pages": 544,
     "genres": [
       "Готический роман",
       "Мистика"
@@ -1223,7 +1256,7 @@
         "type": "Фильм"
       }
     ],
-    "print_pages": 320,
+    "print_pages": 160,
     "audio_minutes": 122,
     "audio_edition": "Радиоспектакль театра «Современник», 1986 год",
     "publication_year": 1982
@@ -1248,7 +1281,7 @@
     "original_title": "Dolores Claiborne",
     "publication_year": 1992,
     "author_country": "США",
-    "print_pages": 288,
+    "print_pages": 388,
     "genres": [
       "Психологический триллер",
       "Драма"
@@ -1295,7 +1328,7 @@
     "original_title": "Tomorrow, and Tomorrow, and Tomorrow",
     "publication_year": 2022,
     "author_country": "США",
-    "print_pages": 576,
+    "print_pages": 399,
     "audio_minutes": 1042,
     "genres": [
       "Роман",
@@ -1341,7 +1374,7 @@
     "original_title": "Hidden Valley Road: Inside the Mind of an American Family",
     "publication_year": 2020,
     "author_country": "США",
-    "print_pages": 448,
+    "print_pages": 480,
     "audio_minutes": 949,
     "genres": [
       "Нон-фикшн",
@@ -1389,7 +1422,7 @@
     "original_title": "Lessons in Chemistry",
     "publication_year": 2022,
     "author_country": "США",
-    "print_pages": 512,
+    "print_pages": 400,
     "genres": [
       "Роман",
       "Историческая проза"
@@ -1447,7 +1480,7 @@
     "original_title": "The Thorn Birds",
     "publication_year": 1977,
     "author_country": "Австралия",
-    "print_pages": 608,
+    "print_pages": 640,
     "audio_minutes": 1598,
     "genres": [
       "Семейная сага",
@@ -1760,7 +1793,7 @@
     "original_title": "Better Than the Movies",
     "publication_year": 2021,
     "author_country": "США",
-    "print_pages": 384,
+    "print_pages": 364,
     "genres": [
       "Романтическая комедия",
       "Подростковая проза"
@@ -1838,7 +1871,7 @@
     "original_title": "Доктор Живаго",
     "publication_year": 1957,
     "author_country": "СССР",
-    "print_pages": 640,
+    "print_pages": 624,
     "audio_minutes": 1340,
     "genres": [
       "Исторический роман",
@@ -1884,7 +1917,7 @@
     "original_title": "Window Shopping",
     "publication_year": 2021,
     "author_country": "США",
-    "print_pages": 256,
+    "print_pages": 243,
     "audio_minutes": 458,
     "genres": [
       "Романтическая комедия"
@@ -1927,7 +1960,7 @@
     "original_title": "The Housemaid",
     "publication_year": 2022,
     "author_country": "США",
-    "print_pages": 336,
+    "print_pages": 388,
     "audio_minutes": 510,
     "genres": [
       "Психологический триллер"
@@ -1983,7 +2016,7 @@
     "original_title": "A Court of Thorns and Roses",
     "publication_year": 2015,
     "author_country": "США",
-    "print_pages": 480,
+    "print_pages": 441,
     "audio_minutes": 1018,
     "genres": [
       "Фэнтези",
@@ -2046,7 +2079,7 @@
     "publication_year": 2020,
     "author_country": "США",
     "print_pages": 332,
-    "audio_minutes": 450,
+    "audio_minutes": 411,
     "genres": [
       "Мемуары",
       "Нон-фикшн"
@@ -2082,7 +2115,7 @@
     "original_title": "占星術殺人事件",
     "publication_year": 1981,
     "author_country": "Япония",
-    "print_pages": 352,
+    "print_pages": 448,
     "audio_minutes": 644,
     "genres": [
       "Детектив",
@@ -2118,7 +2151,7 @@
     "original_title": "Beautiful World, Where Are You",
     "publication_year": 2021,
     "author_country": "Ирландия",
-    "print_pages": 352,
+    "print_pages": 345,
     "genres": [
       "Роман",
       "Современная проза"
@@ -2160,7 +2193,7 @@
     "original_title": "Rock Paper Scissors",
     "publication_year": 2021,
     "author_country": "Великобритания",
-    "print_pages": 384,
+    "print_pages": 304,
     "audio_minutes": 625,
     "genres": [
       "Психологический триллер"
@@ -2200,7 +2233,7 @@
     "original_title": "Lucy Crown",
     "publication_year": 1956,
     "author_country": "США",
-    "print_pages": 352,
+    "print_pages": 384,
     "audio_minutes": 619,
     "genres": [
       "Психологический роман",

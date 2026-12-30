@@ -26,6 +26,12 @@ test('Song permissions, persistence, duplicate protection and concurrent submiss
  assert.equal((await call({...song(0),title:'Other',url:'https://vk.com/audio1_2'}))[0],200);
  const list=(await call())[1].songs;
  assert.equal(list.length,3);
+ const noLink={...song(0),title:'Acoustic',url:''};
+ assert.equal((await call(noLink))[0],200);
+ assert.equal((await call(noLink))[0],409);
+ const [status,data]=await call({...noLink,title:'Encore',url:undefined});
+ assert.equal(status,200);
+ assert.equal(data.songs.at(-1).url,undefined);
  assert.deepEqual(Object.keys(list[0]).sort(),['artist','name','service','title','url']);
  assert.deepEqual((await call(undefined,1))[1].songs,[]);
  assert.equal((await call(song(0),1))[0],200);

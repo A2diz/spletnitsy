@@ -26,8 +26,10 @@ test('Verdicts replace previous selection without reinterpreting older votes',as
  assert.equal((await call({filmId,verdict:'bogus'}))[0],400);
  for(const verdict of ['better','worthy','independent','lost','skip'])assert.equal((await call({filmId,verdict}))[0],200);
  const data=(await call())[1];
- assert.deepEqual(data.verdictResults,[{filmId,counts:[0,0,0,0,1]}]);
- assert.equal(data.results[0].book,1)
+ assert.deepEqual(data.verdictResults,[{filmId,counts:[0,0,0,0,1,0]}]);
+ assert.equal(data.results[0].book,1);
+ assert.equal((await call({filmId,verdict:'notWatching'}))[0],200);
+ assert.deepEqual((await call())[1].verdictResults[0].counts,[0,0,0,0,0,1])
 });
 test('Casting requires a verified member and small JPEG, supports reactions only on club books',async()=>{
  const {values,call}=setup();
